@@ -1,0 +1,3246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#070B14"/>
+<title>KickOff Fantasy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+:root{
+  --bg:#070B14;--surface:#0D1422;--card:#111827;--border:#1E293B;
+  --accent:#00E5A0;--accent-dim:#00E5A018;--gold:#FFD700;--red:#FF3B5C;
+  --text:#F0F4FF;--muted:#64748B;--subtle:#1A2540;
+}
+html,body{height:100%;background:var(--bg);font-family:'DM Sans',system-ui,sans-serif;color:var(--text);overflow:hidden;}
+::-webkit-scrollbar{display:none;}
+button{font-family:'DM Sans',system-ui,sans-serif;cursor:pointer;}
+input{font-family:'DM Sans',system-ui,sans-serif;}
+
+#app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden;}
+
+/* ── TOP BAR ── */
+#topbar{background:var(--surface);padding:16px 20px 12px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.topbar-inner{display:flex;justify-content:space-between;align-items:center;}
+.logo{display:flex;align-items:center;gap:8px;}
+.logo-icon{width:28px;height:28px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:14px;}
+.logo-text{font-size:19px;font-weight:900;letter-spacing:-0.5px;}
+.logo-text span{color:var(--accent);}
+.topbar-sub{color:var(--muted);font-size:11px;margin-top:1px;}
+.live-badge{background:var(--accent-dim);border:1px solid rgba(0,229,160,0.25);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:6px;cursor:pointer;border:none;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.2s infinite;}
+
+/* ── CONTENT ── */
+#content{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;}
+
+/* ── BOTTOM NAV ── */
+#bottomnav{background:var(--surface);border-top:1px solid var(--border);display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0);}
+.nav-btn{flex:1;padding:12px 0 10px;background:transparent;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.nav-icon{font-size:20px;}
+.nav-label{font-size:10px;font-weight:700;color:var(--muted);}
+.nav-label.active{color:var(--accent);}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:var(--accent);}
+
+/* ── SCREENS ── */
+.screen{padding:16px;display:none;}
+.screen.active{display:block;}
+
+/* ── SKELETON ── */
+.skeleton{border-radius:8px;background:linear-gradient(90deg,var(--subtle) 0%,var(--border) 50%,var(--subtle) 100%);background-size:200% 100%;animation:shimmer 1.4s infinite;}
+
+/* ── MATCH CARD ── */
+.match-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;transition:border-color 0.2s;}
+.match-card.live{border-color:rgba(0,229,160,0.4);box-shadow:0 0 24px rgba(0,229,160,0.07);}
+.match-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.match-comp{color:var(--muted);font-size:11px;font-weight:600;}
+.match-time{color:var(--muted);font-size:11px;}
+.match-live-min{display:flex;align-items:center;gap:5px;color:var(--accent);font-size:11px;font-weight:700;}
+.match-teams{display:flex;align-items:center;gap:8px;}
+.team-side{flex:1;display:flex;align-items:center;gap:10px;}
+.team-side.away{justify-content:flex-end;}
+.team-badge{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;letter-spacing:0.5px;flex-shrink:0;}
+.team-name{font-size:15px;font-weight:800;line-height:1.2;}
+.score-box{background:var(--subtle);border-radius:10px;padding:6px 18px;flex-shrink:0;font-size:22px;font-weight:900;}
+.match-vs{color:var(--muted);font-size:18px;font-weight:300;flex-shrink:0;padding:0 8px;}
+.match-venue{color:var(--muted);font-size:11px;text-align:center;margin-top:8px;}
+.match-actions{display:flex;gap:8px;margin-top:14px;}
+.btn-build{flex:1;background:var(--accent);color:#000;border:none;padding:12px 0;border-radius:10px;font-size:13px;font-weight:800;}
+.btn-contest{background:var(--subtle);color:var(--text);border:1px solid var(--border);padding:12px 14px;border-radius:10px;font-size:14px;}
+
+/* ── SECTION HEADER ── */
+.section-head{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+
+/* ── PLAYER CARD ── */
+.player-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 13px;margin-bottom:8px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:all 0.15s;}
+.player-card.selected{background:rgba(0,229,160,0.06);border-color:var(--accent);}
+.player-avatar{width:42px;height:42px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;}
+.player-info{flex:1;min-width:0;}
+.player-name{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.player-tags{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap;}
+.tag{padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;}
+.player-stats{color:var(--muted);font-size:10px;margin-top:3px;}
+
+/* ── PITCH ── */
+.pitch{background:linear-gradient(180deg,#0A4D1C 0%,#0D6825 35%,#0A4D1C 65%,#083D16 100%);border-radius:16px;padding:16px 12px;position:relative;overflow:hidden;min-height:260px;}
+.pitch-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;border:1px solid rgba(255,255,255,0.13);pointer-events:none;}
+.pitch-line{position:absolute;top:50%;left:0;right:0;height:1px;background:rgba(255,255,255,0.08);pointer-events:none;}
+.pitch-row{display:flex;justify-content:center;gap:10px;padding:6px 0;}
+.pitch-dot{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.pitch-player{width:46px;height:46px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:var(--text);position:relative;}
+.pitch-cap{position:absolute;top:-5px;right:-5px;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:900;color:#000;}
+.pitch-cvbtn{font-size:8px;border:none;border-radius:3px;padding:1px 4px;cursor:pointer;}
+.pitch-label{font-size:9px;color:var(--muted);margin-top:8px;max-width:50px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ── LEAGUE FILTER ── */
+#league-filter-bar{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;-webkit-overflow-scrolling:touch;}
+.league-pill{background:var(--subtle);color:var(--muted);border:1px solid var(--border);padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:all 0.15s;}
+.league-pill.active{background:var(--accent);color:#000;border-color:var(--accent);}
+
+/* ── FILTERS ── */
+.filter-bar{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.filter-btn{background:var(--subtle);color:var(--muted);border:none;padding:6px 11px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+.filter-btn.active{background:var(--accent);color:#000;}
+
+/* ── SUBMIT BAR ── */
+.submit-bar{padding:12px 16px;background:var(--card);border-top:1px solid var(--border);flex-shrink:0;}
+.submit-btn{width:100%;padding:15px;border:none;border-radius:12px;font-size:15px;font-weight:800;}
+.submit-btn.ready{background:var(--accent);color:#000;}
+.submit-btn.disabled{background:var(--subtle);color:var(--muted);cursor:not-allowed;}
+
+/* ── CONTEST ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:999;display:flex;align-items:flex-end;}
+.modal-sheet{width:100%;max-width:430px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:24px;padding-bottom:max(36px,env(safe-area-inset-bottom,36px));max-height:90vh;overflow-y:auto;}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px;}
+.code-box{background:var(--accent-dim);border:2px solid var(--accent);border-radius:14px;padding:24px;text-align:center;margin-bottom:18px;}
+.code-display{color:var(--accent);font-size:38px;font-weight:900;letter-spacing:10px;}
+
+/* ── LEADERBOARD ── */
+.lb-entry{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;}
+.lb-rank{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0;}
+.lb-rank.gold{background:rgba(255,215,0,0.15);color:var(--gold);}
+.lb-rank.silver{background:rgba(192,192,192,0.15);color:#C0C0C0;}
+.lb-rank.bronze{background:rgba(205,127,50,0.15);color:#CD7F32;}
+.lb-rank.other{background:var(--subtle);color:var(--muted);}
+.lb-name{flex:1;font-size:14px;font-weight:700;}
+.lb-pts{font-size:16px;font-weight:900;color:var(--accent);}
+.lb-me{border-color:var(--accent)!important;background:rgba(0,229,160,0.05)!important;}
+
+/* ── HOW IT WORKS ── */
+.how-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;}
+.how-row{display:flex;gap:12px;margin-bottom:16px;}
+.how-icon{width:40px;height:40px;border-radius:10px;background:var(--subtle);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+
+/* ── BUILDER HEADER ── */
+.builder-header{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 16px;flex-shrink:0;}
+.builder-match{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.builder-stats{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:6px;}
+
+/* ── TEAM SUCCESS ── */
+.team-success{text-align:center;padding:32px 20px;}
+.success-icon{font-size:64px;margin-bottom:16px;}
+
+/* ── VIEW TOGGLE ── */
+.view-toggle{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.view-btn{flex:1;padding:8px;border-radius:8px;font-size:12px;font-weight:700;border:none;}
+.view-btn.active{background:var(--accent);color:#000;}
+.view-btn.inactive{background:var(--subtle);color:var(--muted);}
+
+
+/* ── VALIDATION ── */
+.val-bar{padding:6px 16px;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;}
+.val-msg{font-size:11px;margin:1px 0;}
+
+/* ── CONTEST TABS ── */
+.tab-row{display:flex;gap:4px;margin-bottom:20px;background:var(--subtle);border-radius:10px;padding:3px;}
+.ctab{flex:1;padding:9px 0;border-radius:7px;border:none;font-size:13px;font-weight:700;}
+.ctab.active{background:var(--accent);color:#000;}
+.ctab.inactive{background:transparent;color:var(--muted);}
+
+/* ── ERROR BOX ── */
+.err-box{background:rgba(255,59,92,0.07);border:1px solid rgba(255,59,92,0.2);border-radius:12px;padding:16px;margin-bottom:16px;}
+
+/* ── ANIMATIONS ── */
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.2;}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.animate-in{animation:fadeIn 0.25s ease;}
+.spin{animation:spin 0.8s linear infinite;}
+.slide-up{animation:slideUp 0.3s ease;}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="logo">
+          <div class="logo-icon">⚽</div>
+          <span class="logo-text">Kick<span>Off</span></span>
+        </div>
+        <div class="topbar-sub">Match Fantasy · Live Data</div>
+      </div>
+      <div id="livebadge" style="display:none;">
+        <button class="live-badge" onclick="showLiveTab()">
+          <div class="live-dot"></div>
+          <span id="livecount" style="color:var(--accent);font-size:11px;font-weight:700;"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content"></div>
+
+  <!-- BOTTOM NAV -->
+  <div id="bottomnav">
+    <button class="nav-btn" onclick="navigate('matches')">
+      <span class="nav-icon">🏟</span>
+      <span class="nav-label active" id="nav-matches">MATCHES</span>
+      <div class="nav-dot" id="dot-matches"></div>
+    </button>
+    <button class="nav-btn" onclick="navigate('myteams')">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label" id="nav-myteams">MY TEAMS</span>
+    </button>
+    <button class="nav-btn" onclick="navigate('contest')">
+      <span class="nav-icon">🏆</span>
+      <span class="nav-label" id="nav-contest">CONTEST</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ─── PERSISTENCE HELPERS ────────────────────────────────────────────
+function lsGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw !== null ? JSON.parse(raw) : fallback;
+  } catch(_) { return fallback; }
+}
+function lsSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(_) {}
+}
+
+// Personal data (myTeams) stays in localStorage.
+function persist() { lsSet('kickoff_myteams', S.myTeams); }
+
+// ─── SHARED CONTEST STORAGE (window.storage — shared across all users) ───────
+// Contests are stored in the Artifact shared storage so any user opening
+// the same app can join by entering the 6-letter code — no external server needed.
+//
+// window.storage.set(key, value, shared=true)  → persists for ALL users
+// window.storage.get(key, shared=true)         → reads shared value
+//
+// localStorage is kept as an immediate local cache so the current user's
+// contest list shows instantly without waiting for async storage reads.
+
+function contestEncode(obj) {
+  try { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); } catch(_){ return ''; }
+}
+function contestDecode(str) {
+  try { return JSON.parse(decodeURIComponent(escape(atob(str)))); } catch(_){ return null; }
+}
+
+// ─── SHARED CONTEST STORAGE ─────────────────────────────────────────────────
+//
+// HOW CROSS-DEVICE JOINING WORKS
+// ──────────────────────────────
+// Primary method  → SHARE LINK  (encodes the full contest in the URL hash)
+//   Creator taps "Copy Invite Link" → sends via WhatsApp/Telegram
+//   Friend opens link → contest auto-imported → join screen pre-filled
+//   This works on ANY device, ANY browser, with ZERO server needed.
+//
+// Secondary method → CODE ENTRY  (6-letter code, same device or cloud backends)
+//   Works instantly when both users are on the same browser/device.
+//   Also tries cloud storage layers below for cross-device code entry.
+//
+// Cloud backends (tried in order for code-only entry):
+//   1. window.storage  — Claude Artifact shared storage (claude.ai only)
+//   2. npoint.io       — free JSON store, no auth needed
+//   3. localStorage    — same device / same browser fallback
+
+// ── npoint.io (free JSON host, no auth, CORS-open) ──────────────────────────
+// We store one JSON doc per contest at npoint.io, keyed by its ID.
+// The npoint doc ID is stored in localStorage on the creator's device
+// and embedded in the share link so friends can also find the latest state.
+
+function _npKey(code) { return 'kickoff_np_' + code; }
+function _npGetId(code) { return localStorage.getItem(_npKey(code)) || null; }
+function _npSetId(code, id) { localStorage.setItem(_npKey(code), id); }
+
+async function npCreate(code, contest) {
+  try {
+    const safe = JSON.parse(JSON.stringify(contest));
+    const res = await fetch('https://api.npoint.io/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(safe),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const id = data?.id || data?._id;
+    if (id) { _npSetId(code, id); return id; }
+    return null;
+  } catch(_) { return null; }
+}
+
+async function npUpdate(code, contest) {
+  const id = _npGetId(code);
+  if (!id) return npCreate(code, contest);
+  try {
+    const safe = JSON.parse(JSON.stringify(contest));
+    const res = await fetch(`https://api.npoint.io/${id}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(safe),
+    });
+    return res.ok ? id : null;
+  } catch(_) { return null; }
+}
+
+async function npRead(id) {
+  try {
+    const res = await fetch(`https://api.npoint.io/${id}`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data && data.code) return data;
+    return null;
+  } catch(_) { return null; }
+}
+
+// ── Artifact shared storage (claude.ai only) ────────────────────────────────
+async function artifactWrite(code, contest) {
+  try {
+    if (typeof window.storage !== 'undefined' && window.storage) {
+      await window.storage.set('kickoff_contest_' + code, JSON.stringify(contest), true);
+      return true;
+    }
+  } catch(_) {}
+  return false;
+}
+
+async function artifactRead(code) {
+  try {
+    if (typeof window.storage !== 'undefined' && window.storage) {
+      const result = await window.storage.get('kickoff_contest_' + code, true);
+      if (result && result.value) {
+        const c = typeof result.value === 'string' ? JSON.parse(result.value) : result.value;
+        if (c && c.code) return c;
+      }
+    }
+  } catch(_) {}
+  return null;
+}
+
+// ── Public save / load ───────────────────────────────────────────────────────
+
+async function saveContest(code, contest) {
+  // 1. Always update local cache immediately for instant UI
+  lsSet('contest_' + code, contest);
+  // 2. Artifact storage (for claude.ai users)
+  artifactWrite(code, contest);
+  // 3. npoint.io — cross-device cloud store; embed the doc ID into the contest
+  //    so the share link carries it and friends can fetch the latest state
+  npUpdate(code, contest).then(id => {
+    if (id && !contest._np) {
+      contest._np = id;
+      lsSet('contest_' + code, contest);
+    }
+  });
+}
+
+async function loadContest(code) {
+  // 1. Artifact shared storage
+  const fromArtifact = await artifactRead(code);
+  if (fromArtifact) { lsSet('contest_' + code, fromArtifact); return fromArtifact; }
+
+  // 2. npoint.io via locally-known doc ID (set on creator's device or imported from link)
+  const npId = _npGetId(code);
+  if (npId) {
+    const fromNp = await npRead(npId);
+    if (fromNp) { lsSet('contest_' + code, fromNp); return fromNp; }
+  }
+
+  // 3. npoint ID embedded in local cache (imported from a shared link)
+  const cached = lsGet('contest_' + code, null);
+  if (cached && cached._np && cached._np !== npId) {
+    _npSetId(code, cached._np);
+    const fromNp2 = await npRead(cached._np);
+    if (fromNp2) { lsSet('contest_' + code, fromNp2); return fromNp2; }
+  }
+
+  // 4. Local cache (same device fallback)
+  return cached;
+}
+
+function getMyContestCodes() { return lsGet('kickoff_contest_codes', []); }
+function addMyContestCode(code) {
+  const codes = getMyContestCodes();
+  if (!codes.includes(code)) { codes.push(code); lsSet('kickoff_contest_codes', codes); }
+}
+async function loadMyContests() {
+  const out = {};
+  for (const code of getMyContestCodes()) {
+    const c = await loadContest(code);
+    if (c) out[code] = c;
+  }
+  return out;
+}
+
+// Build the shareable link for a contest.
+// The link encodes the full contest snapshot + the npoint doc ID so the
+// recipient gets the latest live version when they open it.
+function contestShareLink(code, contest) {
+  // If running as a local file (file:// protocol), we can't share a usable
+  // file:// URL to others. Instead encode the contest as a data: URL or
+  // use a self-contained approach: share a simple text + code, and embed
+  // the encoded data as a hash on the current URL if it's http/https.
+  const proto = location.protocol;
+  let base;
+  if (proto === 'file:') {
+    // Can't share file:// paths cross-device. Use a placeholder that embeds
+    // the encoded blob so the user can at least copy the full self-contained link.
+    // We'll just use the current URL up to the hash.
+    base = location.href.split('#')[0];
+  } else {
+    base = location.href.split('#')[0];
+  }
+  // Attach npoint ID if available so the recipient can resolve updates
+  const npId = _npGetId(code);
+  const payload = npId ? { ...contest, _np: npId } : contest;
+  return base + '#contest=' + contestEncode(payload);
+}
+
+// WhatsApp share for a contest
+function shareOnWhatsApp(code) {
+  const contest = S.contests[code];
+  if (!contest) return;
+  const link = contestShareLink(code, contest);
+  const match = contest.match;
+  const msg = `🏆 Join my KickOff Fantasy contest!\n\n⚽ ${match.homeTeam.name} vs ${match.awayTeam.name}\n🔑 Code: *${code}*\n\nTap to join instantly:\n${link}`;
+  const waUrl = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  window.open(waUrl, '_blank');
+}
+
+// Copy share link with robust fallback
+function copyShareLinkFallback(text, btnEl) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (btnEl) { const orig = btnEl.textContent; btnEl.textContent = '✓ Copied!'; setTimeout(() => { btnEl.textContent = orig; }, 2000); }
+    }).catch(() => _fallbackCopy(text, btnEl));
+  } else {
+    _fallbackCopy(text, btnEl);
+  }
+}
+function _fallbackCopy(text, btnEl) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try {
+    document.execCommand('copy');
+    if (btnEl) { const orig = btnEl.textContent; btnEl.textContent = '✓ Copied!'; setTimeout(() => { btnEl.textContent = orig; }, 2000); }
+  } catch(_) {
+    alert('Please long-press the link text and copy manually.');
+  }
+  document.body.removeChild(ta);
+}
+
+// On page load, check if a contest share link was opened.
+// The link encodes the full contest — imported instantly, no typing needed.
+function checkUrlContest() {
+  const hash = location.hash;
+  if (!hash.startsWith('#contest=')) return;
+  const blob = hash.slice('#contest='.length);
+  const contest = contestDecode(blob);
+  if (!contest || !contest.code) return;
+
+  // If the contest carries a npoint doc ID, cache it so loadContest can
+  // fetch the LIVE latest version (not the snapshot frozen in the link).
+  if (contest._np) _npSetId(contest.code, contest._np);
+
+  // Import into local store + cloud so others can join by code too
+  saveContest(contest.code, contest);
+  addMyContestCode(contest.code);
+  S.contests[contest.code] = contest;
+  history.replaceState(null, '', location.pathname + location.search);
+
+  // Pre-fill the join tab so user just has to enter their name and tap Join
+  S.tab = 'contest';
+  S.contestMode = 'join';
+  S._prefillCode = contest.code;
+}
+
+// ─── STATE ─────────────────────────────────────────────────────────
+const S = {
+  tab: 'matches',
+  matches: [],
+  builderMatch: null,
+  myTeams:   lsGet('kickoff_myteams', []),
+  contests:  {}, // populated async from shared storage on navigate('contest')
+  contestMode: null, // null | 'create' | 'join' | 'view'
+  activeContest: null,
+  builderState: null,
+  userName: localStorage.getItem('kickoff_name') || '',
+  // matchId -> 'checking' | 'confirmed' | 'none'
+  lineupStatus: {},
+  leagueFilter: 'all', // 'all' | leagueId (number)
+};
+
+// ─── TEAM LOCK HELPERS ──────────────────────────────────────────────
+// A team is locked once the match kickoff time has passed.
+function isTeamLocked(team) {
+  return Date.now() >= new Date(team.match.kickoffUtc).getTime();
+}
+
+function lockBadgeHtml(team) {
+  if (isTeamLocked(team)) {
+    return `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,59,92,0.1);border:1px solid rgba(255,59,92,0.3);color:var(--red);font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;">🔒 Locked</span>`;
+  }
+  return `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.3);color:var(--accent);font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;">🟢 Editable</span>`;
+}
+
+// Re-check lock status every 30 s so badges flip automatically at kickoff
+let _lockTimer = null;
+function startLockTimer() {
+  if (_lockTimer) return;
+  _lockTimer = setInterval(() => {
+    if (S.tab === 'myteams') render();
+    // Refresh contest leaderboard every 60 s while it is open (live match scoring)
+    if (S.tab === 'contest' && S.contestMode === 'view' && S.activeContest) render();
+  }, 30000);
+}
+
+// ─── COLORS ────────────────────────────────────────────────────────
+const TEAM_COLORS = {
+  "Arsenal":"#EF0107","Manchester City":"#6CABDD","Liverpool":"#C8102E",
+  "Chelsea":"#034694","Manchester United":"#DA291C","Tottenham":"#132257",
+  "Newcastle":"#241F20","Aston Villa":"#95BFE5","West Ham":"#7A263A",
+  "Brighton":"#0057B8","Real Madrid":"#FEBE10","Barcelona":"#A50044",
+  "Atletico Madrid":"#CB3524","Bayern Munich":"#DC052D","Dortmund":"#FDE100",
+  "PSG":"#003170","Juventus":"#777777","Inter Milan":"#010E80","AC Milan":"#FB090B",
+  "Brazil":"#009C3B","Argentina":"#74ACDF","France":"#002395","Germany":"#000000",
+  "Spain":"#AA151B","England":"#CF091F","Portugal":"#006600","Italy":"#009246",
+};
+
+function getTeamColor(name) {
+  for (const [k,v] of Object.entries(TEAM_COLORS)) {
+    if ((name||'').toLowerCase().includes(k.toLowerCase())) return v;
+  }
+  let h=0; for (let i=0;i<(name||'').length;i++) h=name.charCodeAt(i)+((h<<5)-h);
+  return `hsl(${Math.abs(h)%360},65%,55%)`;
+}
+
+function posColor(pos) {
+  return {GK:"#F59E0B",DEF:"#3B82F6",MID:"#10B981",FWD:"#EF4444"}[pos]||'#64748B';
+}
+
+
+function pad2(n){return String(n).padStart(2,'0');}
+
+function formatCountdown(iso) {
+  const diff = new Date(iso)-Date.now();
+  if(diff<=0) return new Date(iso).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const h=Math.floor(diff/3600000), m=Math.floor((diff%3600000)/60000);
+  // For matches today show time; for future days show day + time
+  const ko=new Date(iso);
+  const today=new Date(); today.setHours(0,0,0,0);
+  const koDay=new Date(ko); koDay.setHours(0,0,0,0);
+  const diffDays=Math.round((koDay-today)/86400000);
+  const timeStr=ko.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  if(diffDays===0) return timeStr;
+  if(diffDays===1) return `Tomorrow ${timeStr}`;
+  return ko.toLocaleDateString([],{month:'short',day:'numeric'})+' '+timeStr;
+}
+
+// ─── API ────────────────────────────────────────────────────────────
+// Uses API-Football v3 (api-sports.io) for live, real-time fixture data
+// National team competitions are prioritised first in results
+// Lineups are generated as "Expected Lineups" when official data is unavailable
+
+const AF_BASE    = 'https://v3.football.api-sports.io';
+const AF_KEY     = '0a4cef529949799a45f7815f27c8db75';
+const AF_HEADERS = { 'x-apisports-key': AF_KEY };
+
+// ── CORS proxy ────────────────────────────────────────────────────────
+// API-Football only allows specific origins for its CORS policy.
+// When served from GitHub Pages (or any non-allowlisted origin) the browser
+// blocks the custom `x-apisports-key` preflight header, so fixtures never load.
+//
+// Fix: route every API call through allorigins.win when we detect we are NOT
+// running on localhost / 127.0.0.1 / a file:// URL. allorigins fetches the
+// URL server-side and returns the JSON payload inside { contents: "..." }.
+// On localhost we hit the API directly (no proxy overhead, no rate-limit sharing).
+const _isLocal = ['localhost','127.0.0.1',''].includes(location.hostname)
+               || location.protocol === 'file:';
+
+async function afFetch(path) {
+  if (_isLocal) {
+    // Direct call — no proxy needed
+    const res = await fetch(`${AF_BASE}${path}`, { headers: AF_HEADERS });
+    if (!res.ok) throw new Error(`API ${res.status}`);
+    return res.json();
+  }
+  // Proxy call: allorigins.win fetches the URL server-side, bypassing CORS.
+  // The API key is passed as a query-string param (supported by API-Football).
+  const target = encodeURIComponent(
+    `${AF_BASE}${path}${path.includes('?') ? '&' : '?'}x-apisports-key=${AF_KEY}`
+  );
+  const res = await fetch(`https://api.allorigins.win/get?url=${target}`);
+  if (!res.ok) throw new Error(`Proxy ${res.status}`);
+  const wrapper = await res.json();
+  return JSON.parse(wrapper.contents);
+}
+
+function afStatusToApp(s) {
+  const short = (s?.short || '').toUpperCase();
+  if (short === 'NS') return 'upcoming';
+  // Live statuses
+  if (['1H','HT','2H','ET','BT','P','SUSP','INT','LIVE'].includes(short)) return 'live';
+  // Finished
+  if (['FT','AET','PEN'].includes(short)) return 'finished';
+  return 'other';
+}
+
+function afMinute(f) {
+  return f?.fixture?.status?.elapsed ?? null;
+}
+
+function afScore(f) {
+  const h = f?.goals?.home;
+  const a = f?.goals?.away;
+  if (h != null && a != null) return { home: h, away: a };
+  return null;
+}
+
+function normaliseAfFixture(f) {
+  const homeId   = String(f.teams?.home?.id   || f.fixture?.id + '_h');
+  const awayId   = String(f.teams?.away?.id   || f.fixture?.id + '_a');
+  const homeName = f.teams?.home?.name || 'Home';
+  const awayName = f.teams?.away?.name || 'Away';
+  const status   = afStatusToApp(f.fixture?.status);
+  const score    = afScore(f);
+
+  // Kick-off timestamp: prefer fixture.date (ISO string from API)
+  const kickoffUtc = f.fixture?.date || new Date().toISOString();
+
+  return {
+    id:          String(f.fixture?.id),
+    homeTeam: {
+      id:        homeId,
+      name:      homeName,
+      shortName: (f.teams?.home?.code || homeName.slice(0,3)).toUpperCase(),
+      badge:     f.teams?.home?.logo || '',
+    },
+    awayTeam: {
+      id:        awayId,
+      name:      awayName,
+      shortName: (f.teams?.away?.code || awayName.slice(0,3)).toUpperCase(),
+      badge:     f.teams?.away?.logo || '',
+    },
+    competition: f.league?.name || 'Football',
+    leagueId:   f.league?.id,
+    kickoffUtc,
+    status,
+    score:       (status === 'live' || status === 'finished') ? score : null,
+    minute:      status === 'live' ? afMinute(f) : null,
+    venue:       f.fixture?.venue?.name
+                   ? `${f.fixture.venue.name}, ${f.fixture.venue.city || ''}`
+                   : homeName + ' Stadium',
+  };
+}
+
+// Regex to detect youth / age-group tournaments – these are always excluded
+const YOUTH_RE = /U-?1[5-9]|U-?2[0-3]|under.?1[5-9]|under.?2[0-3]|youth|junior/i;
+
+// Regex to detect women's/girls' competitions – men's matches only
+const WOMENS_RE = /\bwomen\b|\bwomens\b|\bwoman\b|\bgirls?\b|\bfeminin/i;
+
+function isYouthMatch(f) {
+  const leagueName = f.league?.name || '';
+  const home = f.teams?.home?.name || '';
+  const away = f.teams?.away?.name || '';
+  // Exclude youth matches
+  if (YOUTH_RE.test(leagueName) || YOUTH_RE.test(home) || YOUTH_RE.test(away)) return true;
+  // Exclude women's / girls' matches – men's only
+  if (WOMENS_RE.test(leagueName) || WOMENS_RE.test(home) || WOMENS_RE.test(away)) return true;
+  return false;
+}
+
+// ── National-team league IDs on API-Football ──────────────────────────────
+// 10 = FIFA Friendlies (International)
+// 5  = UEFA Nations League A
+// 6  = UEFA Nations League B
+// 7  = UEFA Nations League C
+// 8  = UEFA Nations League D
+// 9  = FIFA World Cup
+// 29 = CONMEBOL World Cup Qualifying (South America)
+// 30 = CONCACAF World Cup Qualifying
+// 34 = AFC World Cup Qualifying
+// 292= CAF World Cup Qualifying (Africa)
+// 6  = EURO (UEFA Euro, various IDs)
+// 13 = Copa America
+// 25 = Africa Cup of Nations (AFCON)
+// 26 = AFCON Qualification
+// 31 = Gold Cup
+// 32 = Gold Cup Qualification
+// 20 = UEFA Euro Qualification
+// 960 = Friendly (Clubs, not national) – excluded here, handled via date
+// 1 = FIFA World Cup 2026 (men's)
+const NATIONAL_LEAGUE_IDS = [
+  1, 10, 5, 6, 7, 8, 9, 29, 30, 34, 292, 13, 25, 26, 31, 32, 20, 4, 3
+];
+
+async function fetchTodayMatches() {
+  // ── Single API call, IST-aware ─────────────────────────────────────
+  // IST = UTC+5:30. One IST calendar day (00:00–23:59 IST) spans TWO UTC dates:
+  //   • 00:00–05:29 IST  → previous UTC date  (e.g. 01:30 IST = 20:00 UTC prev day)
+  //   • 05:30–23:59 IST  → same UTC date
+  //
+  // The API-Football `date` param filters by the UTC date embedded in each
+  // fixture's timestamp. A match at 01:30 IST lives on the PREVIOUS UTC date,
+  // so a call with date=<IST today> silently misses it.
+  //
+  // Fix: derive the UTC date on which the IST day STARTS (always the prior UTC
+  // calendar day, since IST midnight = 18:30 UTC the previous day) and use that
+  // as the single API date parameter. Then filter the response to the exact IST
+  // day window [istMidnightUtc, istEndOfDayUtc] so yesterday's stale fixtures
+  // are excluded — only genuine upcoming matches within today's IST day appear.
+  const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000; // +05:30
+
+  const nowUtcMs = Date.now();
+  const nowIstMs = nowUtcMs + IST_OFFSET_MS;
+  const nowIst   = new Date(nowIstMs);
+
+  // IST calendar date parts
+  const istYear  = nowIst.getUTCFullYear();
+  const istMonth = nowIst.getUTCMonth();  // 0-indexed
+  const istDay   = nowIst.getUTCDate();
+
+  // IST midnight in UTC ms (= 18:30 UTC the PREVIOUS UTC calendar day)
+  const istMidnightUtc = Date.UTC(istYear, istMonth, istDay) - IST_OFFSET_MS;
+  // IST end-of-day in UTC ms
+  const istEndOfDayUtc = istMidnightUtc + 24 * 60 * 60 * 1000 - 1;
+
+  // UTC calendar date on which the IST day STARTS — this is what we pass to the API
+  const utcDayStart = new Date(istMidnightUtc);
+  const apiDateStr  = `${utcDayStart.getUTCFullYear()}-${pad2(utcDayStart.getUTCMonth() + 1)}-${pad2(utcDayStart.getUTCDate())}`;
+
+  let allRaw = [];
+  try {
+    // Single request: use the UTC date that covers the IST day start so matches
+    // at 00:00–05:29 IST (which fall on the prior UTC date) are included.
+    const data = await afFetch(`/fixtures?date=${apiDateStr}&status=NS`);
+    if (!data.errors || Object.keys(data.errors).length === 0) {
+      allRaw = (data.response || []).filter(f => !isYouthMatch(f));
+    }
+  } catch (_) { /* network error — surfaced below */ }
+
+  const _nowMs = Date.now();
+  // Keep only fixtures that:
+  //   1. Are still upcoming
+  //   2. Have not yet kicked off
+  //   3. Fall within today's IST calendar day (≥ IST midnight, ≤ IST 23:59:59)
+  const all = allRaw
+    .map(normaliseAfFixture)
+    .filter(m => {
+      const koMs = new Date(m.kickoffUtc).getTime();
+      return m.status === 'upcoming'
+        && koMs > _nowMs            // not yet kicked off
+        && koMs >= istMidnightUtc   // on or after today's IST midnight
+        && koMs <= istEndOfDayUtc;  // before tomorrow's IST midnight
+    });
+
+  if (all.length === 0) {
+    throw new Error('No upcoming matches found for today (IST). Check back later or tap Refresh.');
+  }
+
+  // Sort by kick-off ascending
+  all.sort((a, b) => new Date(a.kickoffUtc) - new Date(b.kickoffUtc));
+
+  for (const m of all) {
+    if (!(m.id in S.lineupStatus)) S.lineupStatus[m.id] = 'none';
+  }
+
+  return all;
+}
+
+// ─── LINEUP / SQUAD FETCHING ─────────────────────────────────────────
+// Strategy (in order):
+//   1. GET /fixtures/{id}/lineups  → official confirmed lineups
+//   2. GET /players?team=X&season=Y (both pages if needed) → real squad members
+//   3. If both fail, minimal placeholder so UI doesn't break
+
+function normPos(raw, grid) {
+  // API-Football grid: "row:col" — row 1=GK, 2=DEF, 3=MID, 4=FWD
+  if (grid) {
+    const row = parseInt(grid.split(':')[0], 10);
+    if (row === 1) return 'GK';
+    if (row === 2) return 'DEF';
+    if (row === 3) return 'MID';
+    if (row === 4) return 'FWD';
+  }
+  if (!raw) return 'MID';
+  const r = raw.toUpperCase();
+  if (r.includes('GOAL') || r === 'GK' || r === 'G') return 'GK';
+  if (r.includes('BACK') || r.includes('DEF') || r === 'D' || r === 'CB' || r === 'LB' || r === 'RB') return 'DEF';
+  if (r.includes('FORW') || r.includes('STR') || r.includes('ATT') || r === 'FWD' || r === 'F' || r === 'CF' || r === 'LW' || r === 'RW') return 'FWD';
+  return 'MID';
+}
+
+
+// ─── FIFA WORLD CUP 2026 SQUAD DATA ────────────────────────────────────────
+// Source: https://www.api-football.com/news/post/fifa-world-cup-2026-lineups-all-teams-coaches-and-players
+// Used to enhance lineup resolution for WC 2026 national teams
+const WC2026_SQUADS = {
+  "Germany": {
+    GK: ["Manuel Neuer","Oliver Baumann","Alexander Nübel"],
+    DEF: ["Antonio Rüdiger","Waldemar Anton","Jonathan Tah","Joshua Kimmich","Nico Schlotterbeck","Nathaniel Brown","David Raum","Malick Thiaw"],
+    MID: ["Aleksandar Pavlović","Leon Goretzka","Jamie Leweling","Jamal Musiala","Pascal Groß","Angelo Stiller","Florian Wirtz","Leroy Sané","Nadiem Amiri","Felix Nmecha","Lennart Karl"],
+    FWD: ["Kai Havertz","Nick Woltemade","Maximilian Beier","Deniz Undav"]
+  },
+  "England": {
+    GK: ["Jordan Pickford","Dean Henderson","James Trafford"],
+    DEF: ["Ezri Konsa","Nico O'Reilly","John Stones","Marc Guéhi","Valentino Livramento","Daniel Burn","Reece James","Djed Spence","Jarell Quansah"],
+    MID: ["Declan Rice","Elliot Anderson","Jude Bellingham","Jordan Henderson","Kobbie Mainoo","Morgan Rogers","Eberechi Eze"],
+    FWD: ["Bukayo Saka","Harry Kane","Marcus Rashford","Anthony Gordon","Oliver Watkins","Noni Madueke","Ivan Toney"]
+  },
+  "Spain": {
+    GK: ["David Raya","Joan García","Unai Simón"],
+    DEF: ["Marc Pubill","Álex Grimaldo","Eric García","Marcos Llorente","Pedro Porro","Aymeric Laporte","Pau Cubarsí","Marc Cucurella"],
+    MID: ["Mikel Merino","Fabián Ruiz","Pablo Gavira","Álex Baena","Rodrigo Hernández","Martín Zubimendi","Pedro López"],
+    FWD: ["Ferran Torres","Dani Olmo","Yeremy Pino","Nico Williams","Lamine Yamal","Mikel Oyarzabal","Víctor Muñoz","Borja Iglesias"]
+  },
+  "France": {
+    GK: ["Brice Samba","Mike Maignan","Robin Risser"],
+    DEF: ["Malo Gusto","Lucas Digne","Dayot Upamecano","Jules Koundé","Ibrahima Konaté","William Saliba","Théo Hernandez","Lucas Hernandez","Maxence Lacroix"],
+    MID: ["Manu Koné","Aurélien Tchouaméni","N'Golo Kanté","Adrien Rabiot","Warren Zaïre-Emery","Rayan Cherki","Maghnes Akliouche"],
+    FWD: ["Ousmane Dembélé","Marcus Thuram","Kylian Mbappé","Michaël Olise","Bradley Barcola","Désiré Doué","Jean-Philippe Mateta"]
+  },
+  "Belgium": {
+    GK: ["Thibaut Courtois","Senne Lammens","Mike Penders"],
+    DEF: ["Zeno Debast","Arthur Theate","Brandon Mechele","Maxim De Cuyper","Thomas Meunier","Koni De Winter","Joaquin Seys","Timothy Castagne","Nathan Ngoy"],
+    MID: ["Axel Witsel","Kevin De Bruyne","Youri Tielemans","Diego Moreira","Hans Vanaken","Alexis Saelemaekers","Nicolas Raskin","Amadou Onana"],
+    FWD: ["Romelu Lukaku","Leandro Trossard","Jérémy Doku","Dodi Lukebakio","Charles De Ketelaere","Matías Fernández-Pardo"]
+  },
+  "Croatia": {
+    GK: ["Dominik Livaković","Ivor Pandur","Dominik Kotarski"],
+    DEF: ["Josip Stanišić","Marin Pongračić","Joško Gvardiol","Duje Čaleta-Car","Josip Šutalo","Kristijan Jakić","Luka Vušković","Martin Erlić"],
+    MID: ["Nikola Moro","Mateo Kovačić","Luka Modrić","Nikola Vlašić","Mario Pašalić","Martin Baturina","Petar Sučić","Toni Fruk","Luka Sučić"],
+    FWD: ["Andrej Kramarić","Ante Budimir","Ivan Perišić","Igor Matanović","Marco Pašalić","Petar Musa"]
+  },
+  "Austria": {
+    GK: ["Alexander Schlager","Florian Wiegele","Patrick Pentz"],
+    DEF: ["David Affengruber","Kevin Danso","Stefan Posch","David Alaba","Philipp Lienhart","Phillip Mwene","Marco Friedl","Michael Svoboda"],
+    MID: ["Xaver Schlager","Nicolas Seiwald","Marcel Sabitzer","Florian Grillitsch","Carney Chukwuemeka","Romano Schmid","Christoph Baumgartner","Konrad Laimer","Alexander Prass","Paul Wanner","Alessandro Schöpf"],
+    FWD: ["Marko Arnautović","Michael Gregoritsch","Saša Kalajdžić","Patrick Wimmer"]
+  },
+  "Scotland": {
+    GK: ["Angus Gunn","Liam Kelly","Craig Gordon"],
+    DEF: ["Aaron Hickey","Andy Robertson","Grant Hanley","Kieran Tierney","Jack Hendry","John Souttar","Dominic Hyam","Nathan Patterson","Anthony Ralston","Scott McKenna"],
+    MID: ["Scott McTominay","John McGinn","Tyler Fletcher","Ryan Christie","Lewis Ferguson","Kenny McLean"],
+    FWD: ["Lyndon Dykes","Che Adams","Ross Stewart","Ben Doak","George Hirst","Lawrence Shankland","Findlay Curtis"]
+  },
+  "Bosnia & Herzegovina": {
+    GK: ["Nikola Vasilj","Mladen Jurkas","Martin Zlomislić"],
+    DEF: ["Nihad Mujakić","Dennis Hadžikadunic","Tarik Muharemović","Sead Kolašinac","Amar Dedić","Nikola Katić","Stjepan Radeljić","Nidal Čelik"],
+    MID: ["Benjamin Tahirović","Armin Gigović","Ivan Bašić","Ivan Šunjić","Amar Memić","Amir Hadžiahmetović","Dženis Burnić","Ermin Mahmić"],
+    FWD: ["Samed Bazdar","Ermedin Demirović","Edin Džeko","Kerim Alajbegović","Esmir Bajraktarević","Haris Tabaković","Jovo Lukić"]
+  },
+  "Norway": {
+    GK: ["Ørjan Nyland","Sander Tangvik","Egil Selvik"],
+    DEF: ["Kristoffer Ajer","Leo Østigård","David Wolfe","Fredrik Bjørkan","Marcus Pedersen","Torbjørn Heggem","Sondre Langas","Henrik Falchener"],
+    MID: ["Morten Thorsby","Patrick Berg","Sander Berge","Martin Ødegaard","Fredrik Aursnes","Kristian Thorstvedt","Thelo Aasgaard","Andreas Schjelderup"],
+    FWD: ["Erling Haaland","Alexander Sørloth","Ola Solbakken","Antonio Nusa"]
+  },
+  "Argentina": {
+    GK: ["Emiliano Martínez","Gerónimo Rulli","Franco Armani"],
+    DEF: ["Cristian Romero","Lisandro Martínez","Nicolás Otamendi","Nahuel Molina","Nicolás Tagliafico","Leonardo Balerdi","Valentín Barco"],
+    MID: ["Rodrigo De Paul","Leandro Paredes","Enzo Fernández","Alexis Mac Allister","Giovani Lo Celso","Exequiel Palacios"],
+    FWD: ["Lionel Messi","Lautaro Martínez","Julián Álvarez","Ángel Di María","Paulo Dybala","Alejandro Garnacho","Nicolás González"]
+  },
+  "Brazil": {
+    GK: ["Alisson","Ederson","Weverton"],
+    DEF: ["Marquinhos","Gabriel Magalhães","Éder Militão","Danilo","Alex Sandro","Renan Lodi","Vanderson"],
+    MID: ["Casemiro","Bruninho","Lucas Paquetá","Gerson","Bruno Guimarães","Andrés Pereira"],
+    FWD: ["Vinícius Jr.","Rodrygo","Raphinha","Gabriel Martinelli","Endrick","Gabriel Jesus","Pedro"]
+  },
+  "Portugal": {
+    GK: ["Rui Patrício","Diogo Costa","José Sá"],
+    DEF: ["Rúben Dias","Pepe","Nuno Mendes","João Cancelo","Diogo Dalot","António Silva","Gonçalo Inácio"],
+    MID: ["Bruno Fernandes","Bernardo Silva","João Palhinha","Vitinha","Rúben Neves","Matheus Nunes"],
+    FWD: ["Cristiano Ronaldo","Rafael Leão","Diogo Jota","Pedro Neto","João Félix","Gonçalo Ramos","Francisco Trincão"]
+  },
+  "Netherlands": {
+    GK: ["Bart Verbruggen","Mark Flekken","Jasper Cillessen"],
+    DEF: ["Virgil van Dijk","Matthijs de Ligt","Denzel Dumfries","Daley Blind","Nathan Aké","Stefan de Vrij","Jurriën Timber"],
+    MID: ["Frenkie de Jong","Ryan Gravenberch","Tijjani Reijnders","Teun Koopmeiners","Xavi Simons","Wout Weghorst"],
+    FWD: ["Memphis Depay","Cody Gakpo","Donyell Malen","Steven Bergwijn","Brian Brobbey","Luuk de Jong"]
+  },
+  "USA": {
+    GK: ["Matt Turner","Ethan Horvath","Patrick Schulte"],
+    DEF: ["Sergino Dest","Tim Ream","Chris Richards","Walker Zimmerman","Antonee Robinson","DeJuan Jones","Joe Scally"],
+    MID: ["Tyler Adams","Weston McKennie","Yunus Musah","Gio Reyna","Luca de la Torre","Brenden Aaronson"],
+    FWD: ["Christian Pulisic","Tim Weah","Josh Sargent","Ricardo Pepi","Folarin Balogun","Jordan Pefok"]
+  },
+  "Mexico": {
+    GK: ["Guillermo Ochoa","Luis Malagón","Rodolfo Cota"],
+    DEF: ["César Montes","Johan Vásquez","Jorge Sánchez","Jesús Gallardo","Edson Álvarez","Kevin Álvarez","Gerardo Arteaga"],
+    MID: ["Héctor Herrera","Erick Gutiérrez","Luis Chávez","Orbelín Pineda","Carlos Rodríguez","Roberto Alvarado"],
+    FWD: ["Hirving Lozano","Alexis Vega","Henry Martín","Santiago Giménez","Raúl Jiménez","Uriel Antuna"]
+  },
+  "Morocco": {
+    GK: ["Yassine Bounou","Munir Mohamedi","Ahmed Reda Tagnaouti"],
+    DEF: ["Achraf Hakimi","Noussair Mazraoui","Romain Saïss","Nayef Aguerd","Jawad El Yamiq","Adam Masina"],
+    MID: ["Sofyan Amrabat","Azzedine Ounahi","Selim Amallah","Bilal El Khannouss","Hakim Ziyech"],
+    FWD: ["Youssef En-Nesyri","Munir El Haddadi","Soufiane Boufal","Abderrazak Hamdallah","Ayoub El Kaabi","Ilias Chair"]
+  },
+  "Senegal": {
+    GK: ["Édouard Mendy","Alfred Gomis","Seny Dieng"],
+    DEF: ["Kalidou Koulibaly","Abdou Diallo","Youssouf Sabaly","Ibrahima Mbaye","Formose Mendy"],
+    MID: ["Cheikhou Kouyaté","Gana Gueye","Nampalys Mendy","Lamine Camara","Pape Matar Sarr"],
+    FWD: ["Sadio Mané","Ismaïla Sarr","Bamba Dieng","Habib Diallo","Nicolas Jackson","Iliman Ndiaye"]
+  },
+  "Japan": {
+    GK: ["Shuichi Gonda","Kosei Tani","Zion Suzuki"],
+    DEF: ["Maya Yoshida","Ko Itakura","Hiroki Sakai","Yuto Nagatomo","Shogo Taniguchi","Takehiro Tomiyasu"],
+    MID: ["Wataru Endo","Hidemasa Morita","Daichi Kamada","Takumi Minamino","Junya Ito"],
+    FWD: ["Ayase Ueda","Kaoru Mitoma","Takefusa Kubo","Ritsu Doan","Keito Nakamura","Ao Tanaka"]
+  },
+  "South Korea": {
+    GK: ["Kim Seung-gyu","Jo Hyeon-woo","Song Bum-keun"],
+    DEF: ["Kim Min-jae","Kim Young-gwon","Hong Chul","Kim Jin-su","Lee Ki-je"],
+    MID: ["Hwang In-beom","Jung Woo-young","Lee Jae-sung","Son Jun-ho","Paik Seung-ho"],
+    FWD: ["Son Heung-min","Hwang Hee-chan","Cho Gue-sung","Oh Hyeon-gyu","Lee Kang-in"]
+  },
+  "Canada": {
+    GK: ["Milan Borjan","Maxime Crépeau","James Pantemis"],
+    DEF: ["Kamal Miller","Steven Vitória","Derek Cornelius","Alistair Johnston","Sam Adekugbe","Richie Laryea"],
+    MID: ["Atiba Hutchinson","Stephen Eustáquio","Mark-Anthony Kaye","Ismael Koné","Jonathan Osorio"],
+    FWD: ["Jonathan David","Alphonso Davies","Cyle Larin","Tajon Buchanan","Lucas Cavallini","Liam Millar"]
+  }
+};
+
+// Build a named-squad lineup for a team when API data is unavailable
+function buildLineupFromNamedSquad(squadDef, teamId, teamShort) {
+  const players = [];
+  let pid = 1;
+  for (const [pos, names] of Object.entries(squadDef)) {
+    names.forEach((name, i) => {
+      players.push({
+        id: `wc26_${teamId}_${pos}_${i}`,
+        name, shortName: name,
+        pos: pos === 'GK' ? 'GK' : pos === 'DEF' ? 'DEF' : pos === 'MID' ? 'MID' : 'FWD',
+        teamId: String(teamId),
+        teamShort,
+        isStarting: pos === 'GK' ? i === 0 : i < {DEF:4,MID:4,FWD:2}[pos],
+        rating: 7.0,
+        goals: 0,
+        assists: 0,
+        photo: ''
+      });
+      pid++;
+    });
+  }
+  return players;
+}
+
+// Look up a WC 2026 squad by team name (fuzzy)
+function getWC2026Squad(teamName) {
+  const lower = (teamName || '').toLowerCase();
+  for (const [key, squad] of Object.entries(WC2026_SQUADS)) {
+    if (lower.includes(key.toLowerCase()) || key.toLowerCase().includes(lower)) return squad;
+  }
+  return null;
+}
+
+// Well-known national team IDs on API-Football (for squad type detection)
+// We detect "national team" by checking if the team name matches known country names
+// OR if the leagueId of their fixture is in the NATIONAL_LEAGUE_IDS list
+const NATIONAL_TEAM_NAMES = new Set([
+  'brazil','argentina','france','germany','spain','england','portugal','italy',
+  'netherlands','belgium','croatia','uruguay','mexico','colombia','chile',
+  'senegal','morocco','ghana','nigeria','egypt','cameroon','cote d\'ivoire',
+  'japan','south korea','australia','iran','saudi arabia','usa','canada',
+  'costa rica','ecuador','peru','bolivia','paraguay','venezuela','panama',
+  'denmark','sweden','norway','finland','switzerland','austria','poland',
+  'czech republic','slovakia','hungary','romania','serbia','ukraine','scotland',
+  'wales','ireland','northern ireland','turkey','greece','russia','algeria',
+  'tunisia','south africa','mali','burkina faso','guinea','ethiopia','kenya',
+  'new zealand','qatar','united states'
+]);
+
+function isNationalTeam(teamName) {
+  const lower = (teamName || '').toLowerCase();
+  for (const n of NATIONAL_TEAM_NAMES) {
+    if (lower.includes(n) || n.includes(lower)) return true;
+  }
+  return false;
+}
+
+// fetchSquadPlayers: all /players?team= paged calls removed.
+// Squad data comes exclusively from the embedded WC2026_SQUADS table
+// (national teams) or placeholder fallback (club teams).
+// No API calls are made here — zero requests consumed.
+function fetchSquadPlayers(_teamId, _teamShort, _season, _teamName) {
+  return Promise.resolve([]);
+}
+
+// Build a playable 11+subs lineup from a raw squad array
+function buildLineupFromSquad(squadPlayers, teamId, teamShort) {
+  // Group by position
+  const byPos = { GK: [], DEF: [], MID: [], FWD: [] };
+  for (const p of squadPlayers) {
+    (byPos[p.pos] || byPos.MID).push(p);
+  }
+
+  // Sort each group: rated players first
+  for (const arr of Object.values(byPos)) {
+    arr.sort((a, b) => b.rating - a.rating);
+  }
+
+  // Fill XI: 1 GK, 4 DEF, 4 MID, 2 FWD (4-4-2 fallback)
+  const slots = { GK: 1, DEF: 4, MID: 4, FWD: 2 };
+  const benched = { GK: 1, DEF: 1, MID: 1, FWD: 1 };
+  const result = [];
+
+  for (const [pos, need] of Object.entries(slots)) {
+    const pool = byPos[pos];
+    for (let i = 0; i < need; i++) {
+      if (pool[i]) {
+        pool[i].isStarting = true;
+        result.push(pool[i]);
+      }
+    }
+    // bench
+    for (let i = need; i < need + benched[pos]; i++) {
+      if (pool[i]) {
+        pool[i].isStarting = false;
+        result.push(pool[i]);
+      }
+    }
+  }
+
+  // If any position was under-filled pull from extras elsewhere
+  const usedIds = new Set(result.map(p => p.id));
+  const extras = squadPlayers.filter(p => !usedIds.has(p.id));
+  const startingCount = result.filter(p => p.isStarting).length;
+  if (startingCount < 11) {
+    for (const ep of extras) {
+      if (result.filter(p => p.isStarting).length >= 11) break;
+      ep.isStarting = true;
+      result.push(ep);
+    }
+  }
+
+  return result;
+}
+
+// Cache so we don't re-fetch within the same session
+const _squadCache = {};
+// Per-match lineup cache (populated on-demand when user clicks Build Team).
+// We deliberately do NOT restore from localStorage here — lineups are
+// always fetched fresh within the 45-min window so they are never stale.
+const _lineupCache = {};
+// Raw API lineup data per fixture (both teams) for the "View Starting XI" modal.
+// Also populated on-demand; cleared on each app load so stale data never persists.
+const _lineupRaw = {};
+
+async function fetchMatchLineup(matchId, home, away) {
+  // ── Step 0: Return cached official lineup instantly (no API call) ─
+  // For WC matches, lineup was pre-fetched and cached in fetchTodayMatches.
+  if (_lineupCache[matchId]) return _lineupCache[matchId];
+
+  // ── Step 1: Use WC 2026 named squads if available (no API call) ──
+  // This covers WC matches before lineups are published, and any non-WC
+  // national team match where we have squad data.
+  {
+    const homeSquadDef = getWC2026Squad(home.name);
+    const awaySquadDef = getWC2026Squad(away.name);
+    if (homeSquadDef && awaySquadDef) {
+      const homePlayers = buildLineupFromNamedSquad(homeSquadDef, home.id, home.shortName);
+      const awayPlayers = buildLineupFromNamedSquad(awaySquadDef, away.id, away.shortName);
+      return {
+        lineupsConfirmed: false,
+        lineupLabel: 'Expected Starting XI · Official lineup not yet released',
+        formation: { home: '4-3-3', away: '4-3-3' },
+        players: [...homePlayers, ...awayPlayers],
+      };
+    }
+  }
+
+  // ── Step 2: Fetch real squads via /players?team=X&season=Y ────────
+  try {
+    const cacheKeyH = `${home.id}_${season}`;
+    const cacheKeyA = `${away.id}_${season}`;
+
+    if (!_squadCache[cacheKeyH]) {
+      _squadCache[cacheKeyH] = await fetchSquadPlayers(home.id, home.shortName, season, home.name);
+      // If current season returns nothing, try previous season
+      if (_squadCache[cacheKeyH].length === 0) {
+        _squadCache[cacheKeyH] = await fetchSquadPlayers(home.id, home.shortName, season - 1, home.name);
+      }
+    }
+    if (!_squadCache[cacheKeyA]) {
+      _squadCache[cacheKeyA] = await fetchSquadPlayers(away.id, away.shortName, season, away.name);
+      if (_squadCache[cacheKeyA].length === 0) {
+        _squadCache[cacheKeyA] = await fetchSquadPlayers(away.id, away.shortName, season - 1, away.name);
+      }
+    }
+
+    const homePlayers = buildLineupFromSquad(_squadCache[cacheKeyH], String(home.id), home.shortName);
+    const awayPlayers = buildLineupFromSquad(_squadCache[cacheKeyA], String(away.id), away.shortName);
+
+    const allPlayers = [...homePlayers, ...awayPlayers];
+
+    if (allPlayers.length >= 11) {
+      return {
+        lineupsConfirmed: false,
+        lineupLabel: 'Expected Lineups (Real Squad)',
+        formation: { home: '4-4-2', away: '4-3-3' },
+        players: allPlayers,
+      };
+    }
+  } catch (_) { /* fall through */ }
+
+  // ── Step 3: Hard fallback — numbered placeholders so UI works ─────
+  const fallbackPlayers = [];
+  [[home, 'H'], [away, 'A']].forEach(([team, suffix]) => {
+    const positions = [
+      ...Array(1).fill('GK'), ...Array(4).fill('DEF'),
+      ...Array(4).fill('MID'), ...Array(2).fill('FWD'),
+      'GK','DEF','MID','FWD',
+    ];
+    positions.forEach((pos, i) => {
+      fallbackPlayers.push({
+        id:        `${team.id}_fb_${i}`,
+        name:      `${team.shortName} Player ${i + 1}`,
+        shortName: `${team.shortName} ${i + 1}`,
+        pos,
+        teamId:    String(team.id),
+        teamShort: team.shortName,
+        isStarting: i < 11,
+        rating:    6.5,
+        goals:     0,
+        assists:   0,
+      });
+    });
+  });
+
+  return {
+    lineupsConfirmed: false,
+    lineupLabel: 'Expected Lineups',
+    formation: { home: '4-4-2', away: '4-3-3' },
+    players: fallbackPlayers,
+  };
+}
+
+
+// ─── NAVIGATION ─────────────────────────────────────────────────────
+function navigate(tab) {
+  S.tab = tab;
+  ['matches','myteams','contest'].forEach(t=>{
+    const el=document.getElementById('nav-'+t);
+    const dot=document.getElementById('dot-'+t);
+    if(el) el.className='nav-label'+(t===tab?' active':'');
+    if(dot) dot.style.display=t===tab?'block':'none';
+  });
+  render();
+}
+
+function showLiveTab() { navigate('matches'); }
+
+// ─── RENDER ROUTER ──────────────────────────────────────────────────
+function render() {
+  const c = document.getElementById('content');
+  const topbar = document.getElementById('topbar');
+  const bottomnav = document.getElementById('bottomnav');
+
+  if(S.tab==='builder') {
+    topbar.style.display='none';
+    bottomnav.style.display='none';
+    c.innerHTML='';
+    c.appendChild(renderBuilder());
+  } else {
+    topbar.style.display='block';
+    bottomnav.style.display='flex';
+    if(S.tab==='matches') { c.innerHTML=''; c.appendChild(renderMatches()); }
+    else if(S.tab==='myteams') { c.innerHTML=''; c.appendChild(renderMyTeams()); }
+    else if(S.tab==='contest') {
+      // Load any locally stored contests from localStorage into S.contests
+      for (const code of getMyContestCodes()) {
+        if (!S.contests[code]) {
+          const c2 = lsGet('contest_' + code, null);
+          if (c2) S.contests[code] = c2;
+        }
+      }
+      c.innerHTML=''; c.appendChild(renderContest());
+    }
+  }
+}
+
+// ─── MATCHES SCREEN ──────────────────────────────────────────────────
+let matchesLoaded=false;
+function renderMatches() {
+  // Outer wrapper: full height flex column so filter bar sticks at top
+  const outer=ce('div');
+  outer.className='animate-in';
+  outer.style.cssText='display:flex;flex-direction:column;height:100%;';
+
+  // ── Header (padded) ──
+  const header=ce('div');
+  header.style.cssText='padding:16px 16px 8px;flex-shrink:0;';
+  const headerRow=ce('div');
+  headerRow.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;';
+  const titleWrap=ce('div');
+  titleWrap.innerHTML=`<div style="color:var(--text);font-size:20px;font-weight:900;">Upcoming Matches</div>
+    <div id="matchsubtitle" style="color:var(--muted);font-size:12px;">Loading upcoming fixtures…</div>`;
+  const refreshBtn=ce('button');
+  refreshBtn.textContent='↻ Refresh';
+  refreshBtn.style.cssText='background:var(--subtle);border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:8px;font-size:12px;';
+  refreshBtn.onclick=()=>loadMatches(outer);
+  headerRow.appendChild(titleWrap);
+  headerRow.appendChild(refreshBtn);
+  header.appendChild(headerRow);
+  outer.appendChild(header);
+
+  // ── League filter bar — full width, no extra padding clipping ──
+  const filterBar=ce('div');
+  filterBar.id='league-filter-bar';
+  filterBar.style.cssText='flex-shrink:0;border-bottom:1px solid var(--border);padding-bottom:10px;';
+  outer.appendChild(filterBar);
+
+  // ── Scrollable match list ──
+  const scroll=ce('div');
+  scroll.style.cssText='flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 16px;';
+  const body=ce('div');
+  body.id='matches-body';
+  scroll.appendChild(body);
+  outer.appendChild(scroll);
+
+  if(!matchesLoaded || S.matches.length===0) {
+    loadMatches(outer);
+  } else {
+    renderLeagueFilter();
+    renderMatchList(body);
+  }
+
+  return outer;
+}
+
+// Build/refresh the league filter pills from current S.matches
+function renderLeagueFilter() {
+  const bar=document.getElementById('league-filter-bar');
+  if(!bar) return;
+  bar.innerHTML='';
+
+  // Collect unique leagues present in loaded matches
+  const seen=new Map(); // leagueId -> competition name
+  for(const m of S.matches) {
+    if(m.leagueId && !seen.has(m.leagueId)) seen.set(m.leagueId, m.competition);
+  }
+
+  // "All" pill first
+  const allPill=ce('button');
+  allPill.className='league-pill'+(S.leagueFilter==='all'?' active':'');
+  allPill.textContent='🌍 All';
+  allPill.onclick=()=>setLeagueFilter('all');
+  bar.appendChild(allPill);
+
+  // One pill per league, sorted alphabetically by name
+  const leagues=[...seen.entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+  for(const [id, name] of leagues) {
+    const pill=ce('button');
+    pill.className='league-pill'+(S.leagueFilter===id?' active':'');
+    pill.textContent=name;
+    pill.onclick=()=>setLeagueFilter(id);
+    bar.appendChild(pill);
+  }
+}
+
+function setLeagueFilter(id) {
+  S.leagueFilter=id;
+  renderLeagueFilter();
+  const body=document.getElementById('matches-body');
+  if(body) renderMatchList(body);
+}
+
+function loadMatches(container) {
+  matchesLoaded=false;
+  S.leagueFilter='all';
+  const body=document.getElementById('matches-body');
+  const sub=document.getElementById('matchsubtitle');
+  if(sub) sub.textContent='Fetching fixtures…';
+  if(body) {
+    body.innerHTML=`
+      <div style="display:flex;align-items:center;gap:8px;color:var(--accent);font-size:13px;margin-bottom:16px;">
+        <div style="width:14px;height:14px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;" class="spin"></div>
+        Fetching live fixtures…
+      </div>
+      ${[1,2,3].map(()=>`<div class="skeleton" style="height:160px;border-radius:16px;margin-bottom:12px;"></div>`).join('')}`;
+  }
+
+  fetchTodayMatches()
+    .then(data=>{
+      S.matches=data;
+      matchesLoaded=true;
+      const s=document.getElementById('matchsubtitle');
+      // Show IST date in subtitle so users know which day's matches are displayed
+      const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+      const nowIst = new Date(Date.now() + IST_OFFSET_MS);
+      const istLabel = nowIst.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+      if(s) s.textContent=`${istLabel} (IST) · Updated ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
+      renderLeagueFilter();
+      const b=document.getElementById('matches-body');
+      if(b) renderMatchList(b);
+      // Schedule a single auto-reload at IST midnight so the date flips automatically
+      scheduleIstMidnightReload(container);
+    })
+    .catch(e=>{
+      const b=document.getElementById('matches-body');
+      if(b) b.innerHTML=`<div class="err-box">
+        <div style="color:var(--red);font-size:14px;font-weight:700;margin-bottom:4px;">⚠ Could not fetch live data</div>
+        <div style="color:var(--muted);font-size:12px;">${e.message}</div>
+        <button onclick="loadMatches()" style="margin-top:12px;background:var(--red);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:700;">Try Again</button>
+      </div>`;
+    });
+}
+
+// ── IST midnight auto-reload ─────────────────────────────────────────────────
+// At 00:00:01 IST the calendar date changes; we fire a single reload so matches
+// for the new IST day are fetched immediately with ONE API call.
+let _istMidnightTimer = null;
+function scheduleIstMidnightReload(container) {
+  if (_istMidnightTimer) { clearTimeout(_istMidnightTimer); _istMidnightTimer = null; }
+  const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+  const nowUtcMs = Date.now();
+  const nowIstMs = nowUtcMs + IST_OFFSET_MS;
+  // Next IST midnight in UTC ms
+  const nowIst = new Date(nowIstMs);
+  const nextIstMidnightUtc =
+    Date.UTC(nowIst.getUTCFullYear(), nowIst.getUTCMonth(), nowIst.getUTCDate() + 1)
+    - IST_OFFSET_MS;
+  // Fire 1 second after midnight to be safe
+  const msUntilMidnight = nextIstMidnightUtc - nowUtcMs + 1000;
+  _istMidnightTimer = setTimeout(() => {
+    _istMidnightTimer = null;
+    matchesLoaded = false;
+    if (S.tab === 'matches') loadMatches(container);
+  }, msUntilMidnight);
+}
+
+// Patches just the lineup badge element inside an already-rendered match card
+// without touching anything else on the card.
+function patchLineupBadge(matchId) {
+  const el = document.getElementById(`lineup-badge-${matchId}`);
+  if (!el) return;
+  el.outerHTML = lineupBadgeHtml(matchId);
+}
+
+// Returns the HTML string for the lineup status badge for a given matchId.
+// Status is set during the initial fetch (confirmed) or defaults to none.
+function lineupBadgeHtml(matchId) {
+  if (S.lineupStatus[matchId] === 'confirmed') {
+    return `<div id="lineup-badge-${matchId}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="display:inline-flex;align-items:center;gap:4px;background:rgba(0,229,160,0.12);border:1px solid rgba(0,229,160,0.35);color:var(--accent);font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;letter-spacing:0.2px;">✅ Lineups Out</span>
+      <button onclick="showStartingXI('${matchId}')" style="display:inline-flex;align-items:center;gap:4px;background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.3);color:var(--accent);font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;cursor:pointer;">👁 View Starting XI</button>
+    </div>`;
+  }
+  return `<span id="lineup-badge-${matchId}" style="display:inline-flex;align-items:center;gap:4px;background:var(--subtle);border:1px solid var(--border);color:var(--muted);font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;">📋 Lineups Pending</span>`;
+}
+
+function renderMatchList(body) {
+  body.innerHTML='';
+  // Apply league filter
+  const filtered = S.leagueFilter==='all'
+    ? S.matches
+    : S.matches.filter(m=>m.leagueId===S.leagueFilter);
+
+  const upcoming=filtered.filter(m=>m.status==='upcoming');
+
+  // Keep the live badge in the topbar for awareness but don't list those matches
+  const live=S.matches.filter(m=>m.status==='live');
+  const badge=document.getElementById('livebadge');
+  const livecount=document.getElementById('livecount');
+  if(badge) badge.style.display=live.length>0?'block':'none';
+  if(livecount) livecount.textContent=`${live.length} LIVE`;
+
+  if(upcoming.length>0) {
+    // Group by date
+    const byDate={};
+    upcoming.forEach(m=>{
+      const day=new Date(m.kickoffUtc).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+      if(!byDate[day]) byDate[day]=[];
+      byDate[day].push(m);
+    });
+    Object.entries(byDate).forEach(([day,matches])=>{
+      body.appendChild(sectionHead(day.toUpperCase()));
+      matches.forEach(m=>body.appendChild(matchCard(m)));
+    });
+  } else {
+    const label = S.leagueFilter==='all' ? 'No upcoming matches found in the next 7 days. Check back later or tap Refresh.' : 'No upcoming matches for this tournament. Try another or tap All.';
+    body.innerHTML=`<div style="text-align:center;padding:40px 20px;color:var(--muted);">
+      <div style="font-size:48px;margin-bottom:12px;">📅</div>
+      <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;">No upcoming matches</div>
+      <div style="font-size:13px;">${label}</div>
+    </div>`;
+  }
+}
+
+function sectionHead(label, isLive=false) {
+  const d=ce('div');
+  d.className='section-head';
+  if(isLive) d.innerHTML=`<div class="live-dot"></div> ${label}`;
+  else d.textContent=label;
+  return d;
+}
+
+function matchCard(m) {
+  const hc=getTeamColor(m.homeTeam.name);
+  const ac=getTeamColor(m.awayTeam.name);
+  const isLive=m.status==='live';
+  const isFriendly=m.leagueId===10||/friendly/i.test(m.competition);
+  const d=ce('div');
+  d.className='match-card'+(isLive?' live':'');
+
+  let timeHtml='';
+  if(isLive) {
+    timeHtml=`<span class="match-live-min"><div class="live-dot"></div>${m.minute?m.minute+"'":"LIVE"}</span>`;
+  } else {
+    timeHtml=`<span class="match-time">🕐 ${formatCountdown(m.kickoffUtc)}</span>`;
+  }
+
+  let scoreHtml='';
+  if(isLive && m.score) {
+    scoreHtml=`<div class="score-box" style="color:var(--accent);">${m.score.home} - ${m.score.away}</div>`;
+  } else {
+    scoreHtml=`<span class="match-vs">vs</span>`;
+  }
+
+  d.innerHTML=`
+    <div class="match-card-top">
+      <span class="match-comp">${m.competition}${isFriendly?' <span style="background:rgba(255,215,0,0.15);color:var(--gold);font-size:10px;padding:1px 5px;border-radius:4px;font-weight:700;">FRIENDLY</span>':''}</span>
+      ${timeHtml}
+    </div>
+    <div class="match-teams">
+      <div class="team-side">
+        <div class="team-badge" style="background:${hc}22;border:2px solid ${hc}55;color:${hc};">${(m.homeTeam.shortName||m.homeTeam.name).slice(0,3).toUpperCase()}</div>
+        <span class="team-name">${m.homeTeam.name}</span>
+      </div>
+      ${scoreHtml}
+      <div class="team-side away">
+        <span class="team-name" style="text-align:right;">${m.awayTeam.name}</span>
+        <div class="team-badge" style="background:${ac}22;border:2px solid ${ac}55;color:${ac};">${(m.awayTeam.shortName||m.awayTeam.name).slice(0,3).toUpperCase()}</div>
+      </div>
+    </div>
+    ${m.venue?`<div class="match-venue">📍 ${m.venue}</div>`:''}
+    <div style="margin-top:10px;">${lineupBadgeHtml(m.id)}</div>
+    <div class="match-actions">
+      <button class="btn-build" onclick="openBuilder('${m.id}')">＋ Build Team</button>
+      <button class="btn-contest" onclick="openContestForMatch('${m.id}')">🏆</button>
+    </div>`;
+  return d;
+}
+
+// ─── MY TEAMS ────────────────────────────────────────────────────────
+function renderMyTeams() {
+  const div=ce('div');
+  div.className='animate-in';
+  div.style.padding='16px';
+
+  if(S.myTeams.length===0) {
+    div.innerHTML=`
+      <div style="text-align:center;padding:36px 16px;">
+        <div style="font-size:52px;margin-bottom:16px;">⚽</div>
+        <div style="color:var(--text);font-size:20px;font-weight:900;margin-bottom:8px;">No Teams Yet</div>
+        <div style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:28px;">
+          Pick any match, build your 11-player squad, and track live fantasy points.
+        </div>
+        <button onclick="navigate('matches')" style="background:var(--accent);color:#000;border:none;padding:14px 28px;border-radius:12px;font-size:14px;font-weight:800;">Browse Matches →</button>
+      </div>`;
+  } else {
+    const header=ce('div');
+    header.innerHTML=`
+      <div style="font-size:20px;font-weight:900;margin-bottom:4px;">My Teams</div>
+      <div style="color:var(--muted);font-size:13px;margin-bottom:16px;">${S.myTeams.length} team${S.myTeams.length!==1?'s':''} built · Tap to view or edit</div>`;
+    div.appendChild(header);
+
+    S.myTeams.forEach((team, idx)=>{
+      const m=team.match;
+      const locked=isTeamLocked(team);
+      const hc=getTeamColor(m.homeTeam.name);
+      const ac=getTeamColor(m.awayTeam.name);
+      const kickoff=new Date(m.kickoffUtc);
+      const timeLabel=locked
+        ? `Kicked off ${kickoff.toLocaleDateString([],{month:'short',day:'numeric'})} ${kickoff.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`
+        : `Kickoff ${formatCountdown(m.kickoffUtc)}`;
+
+      const card=ce('div');
+      card.style.cssText=`background:var(--card);border:1px solid ${locked?'rgba(255,59,92,0.2)':'var(--border)'};border-radius:16px;padding:16px;margin-bottom:12px;transition:border-color 0.2s;`;
+
+      // ── Header row: match name + lock badge
+      const topRow=ce('div');
+      topRow.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;';
+      topRow.innerHTML=`
+        <div style="flex:1;min-width:0;padding-right:10px;">
+          <div style="font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.homeTeam.name} vs ${m.awayTeam.name}</div>
+          <div style="color:var(--muted);font-size:11px;margin-top:2px;">${m.competition} · ${timeLabel}</div>
+        </div>
+        <div style="flex-shrink:0;">${lockBadgeHtml(team)}</div>`;
+      card.appendChild(topRow);
+
+      // ── Captain / VC row
+      const cvRow=ce('div');
+      cvRow.style.cssText='display:flex;gap:12px;font-size:12px;margin-bottom:12px;';
+      cvRow.innerHTML=`
+        <span style="color:var(--muted);">👑 <span style="color:var(--text);font-weight:700;">${team.captain?.name||'—'}</span></span>
+        <span style="color:var(--muted);">🥈 <span style="color:var(--text);font-weight:700;">${team.vc?.name||'—'}</span></span>
+        <span style="color:var(--muted);">👥 ${team.players.length} players</span>`;
+      card.appendChild(cvRow);
+
+      // ── Player avatar strip (show up to 11)
+      const strip=ce('div');
+      strip.style.cssText='display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;';
+      team.players.slice(0,11).forEach(p=>{
+        const isCap=team.captain&&p.id===team.captain.id;
+        const isVC=team.vc&&p.id===team.vc.id;
+        const col=p.teamId===m.homeTeam.id?hc:ac;
+        const av=ce('div');
+        av.title=p.name+(isCap?' (C)':isVC?' (V)':'');
+        av.style.cssText=`position:relative;width:30px;height:30px;border-radius:8px;background:${col}22;border:2px solid ${isCap?'var(--gold)':isVC?'#C0C0C0':col+'55'};color:${col};display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:900;`;
+        av.textContent=p.name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+        if(isCap||isVC){
+          const cap=ce('div');
+          cap.style.cssText=`position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:${isCap?'var(--gold)':'#C0C0C0'};color:#000;font-size:6px;font-weight:900;display:flex;align-items:center;justify-content:center;`;
+          cap.textContent=isCap?'C':'V';
+          av.appendChild(cap);
+        }
+        strip.appendChild(av);
+      });
+      card.appendChild(strip);
+
+      // ── Action row: Edit or View (locked)
+      const actionRow=ce('div');
+      actionRow.style.cssText='display:flex;gap:8px;';
+      if(locked) {
+        actionRow.innerHTML=`
+          <button onclick="openTeamForView(${idx})"
+            style="flex:1;background:var(--subtle);color:var(--text);border:1px solid var(--border);padding:11px 0;border-radius:10px;font-size:13px;font-weight:700;">👁 View Team</button>
+          <button style="background:rgba(255,59,92,0.08);color:var(--red);border:1px solid rgba(255,59,92,0.2);padding:11px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:default;flex-shrink:0;">🔒 Locked</button>
+          <button onclick="confirmDeleteTeam(${idx})"
+            style="background:rgba(255,59,92,0.08);color:var(--red);border:1px solid rgba(255,59,92,0.25);padding:11px 14px;border-radius:10px;font-size:14px;flex-shrink:0;" title="Remove team">🗑</button>`;
+      } else {
+        actionRow.innerHTML=`
+          <button onclick="openTeamForEdit(${idx})"
+            style="flex:1;background:var(--accent);color:#000;border:none;padding:11px 0;border-radius:10px;font-size:13px;font-weight:800;">✏️ Edit Team</button>
+          <button onclick="confirmDeleteTeam(${idx})"
+            style="background:var(--subtle);color:var(--muted);border:1px solid var(--border);padding:11px 14px;border-radius:10px;font-size:14px;">🗑</button>`;
+      }
+      card.appendChild(actionRow);
+      div.appendChild(card);
+    });
+  }
+
+  const how=ce('div');
+  how.className='how-card';
+  how.style.marginTop='8px';
+  how.innerHTML=`<div style="font-size:15px;font-weight:800;margin-bottom:16px;">How It Works</div>
+    ${[
+      ['🏟','Pick a match','Any fixture with confirmed or expected lineups'],
+      ['👥','Build your squad','11 players, min 4 from each team'],
+      ['👑','Pick captain & vice-captain','Captain earns 2× points, VC earns 1.5×'],
+      ['🔒','Teams lock at kickoff','No changes once the match starts'],
+    ].map(([icon,title,desc])=>`
+      <div class="how-row">
+        <div class="how-icon">${icon}</div>
+        <div>
+          <div style="font-size:14px;font-weight:700;">${title}</div>
+          <div style="color:var(--muted);font-size:12px;">${desc}</div>
+        </div>
+      </div>`).join('')}`;
+  div.appendChild(how);
+
+  const scoring=ce('div');
+  scoring.className='how-card';
+  scoring.style.marginTop='8px';
+  scoring.innerHTML=`<div style="font-size:15px;font-weight:800;margin-bottom:14px;">⚡ Scoring System</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      ${[
+        ['⚽ Forward Goal','+20'],['⚽ Midfielder Goal','+30'],['⚽ Def/GK Goal','+40'],
+        ['🅰️ Assist','+10'],['🛡 GK/Def Clean Sheet','+10'],['🛡 Mid Clean Sheet','+5'],
+        ['🧤 GK Save (each)','+8'],['🎯 Shot on Target (each)','+8'],
+        ['🎯 Pen Goal (counts as goal)','+pos pts'],['✋ Penalty Saved','+40'],['❌ Penalty Missed','−20'],
+        ['🟨 Yellow Card','−5'],['🟥 Red Card','−10'],['👟 Appearance','+4'],
+        ['🔵 Per 5 Succ. Passes','+1'],['🛡 Per 5 Def. Actions','+1'],
+        ['🧤 GK Goals Conceded (each)','−2'],
+      ].map(([label,val])=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--subtle);border-radius:8px;padding:7px 10px;">
+          <span style="font-size:11px;font-weight:600;color:var(--muted);">${label}</span>
+          <span style="font-size:13px;font-weight:900;color:${val.startsWith('-')||val.startsWith('−')?'var(--red)':'var(--accent)'};">${val}</span>
+        </div>`).join('')}
+    </div>
+    <div style="margin-top:10px;font-size:10px;color:var(--muted);line-height:1.6;">Def. Actions = Clearances + Blocks + Tackles + Interceptions · Captain ×2 · Vice-Captain ×1.5</div>`;
+  div.appendChild(scoring);
+  return div;
+}
+
+// Open a saved team for editing in the builder (pre-populate selections)
+function openTeamForEdit(idx) {
+  const team=S.myTeams[idx];
+  if(!team||isTeamLocked(team)) return;
+  // Prefer the live match object if still available; otherwise use stored match data
+  const liveMatch=S.matches.find(m=>m.id===team.match.id)||team.match;
+  S.builderMatch=liveMatch;
+  S.builderState={
+    lineup:null, loading:true, error:null,
+    selected:[...team.players],
+    captain:team.captain?.id||null,
+    vc:team.vc?.id||null,
+    filter:'all', view:'list',
+    submitted:false,
+    editingTeamIdx:idx,   // track which saved team we're editing
+  };
+  S.tab='builder';
+  render();
+  fetchMatchLineup(liveMatch.id, liveMatch.homeTeam, liveMatch.awayTeam)
+    .then(data=>{
+      S.builderState.lineup={...data, players:data.players||[]};
+      S.builderState.loading=false;
+      if(S.tab==='builder') render();
+    })
+    .catch(e=>{
+      // Even on error, show the already-selected players
+      S.builderState.error=null;
+      S.builderState.loading=false;
+      S.builderState.lineup={lineupsConfirmed:false,lineupLabel:'Saved Squad',players:team.players};
+      if(S.tab==='builder') render();
+    });
+}
+
+// Open a locked team in read-only view mode
+function openTeamForView(idx) {
+  const team=S.myTeams[idx];
+  if(!team) return;
+  const liveMatch=S.matches.find(m=>m.id===team.match.id)||team.match;
+  S.builderMatch=liveMatch;
+  // Tag every player so appearance bonus (+4) is applied in view mode
+  const taggedPlayers = team.players.map(p => ({...p, _inSquad: true}));
+  S.builderState={
+    lineup:{lineupsConfirmed:false,lineupLabel:'Saved Squad · Fetching live stats…',players:taggedPlayers},
+    loading:true, error:null,
+    selected:taggedPlayers,
+    captain:team.captain?.id||null,
+    vc:team.vc?.id||null,
+    filter:'all', view:'pitch',
+    submitted:false,
+    readOnly:true,  // locked — no edits
+    editingTeamIdx:idx,
+  };
+  S.tab='builder';
+  render();
+
+  // ── Fetch live player stats for this fixture (ONE API call) ──────────
+  // GET /fixtures/players?fixture=ID returns stats for ALL players in the match.
+  // We merge them into our saved squad by matching player IDs.
+  fetchLivePlayerStats(team.match.id, taggedPlayers).then(updatedPlayers => {
+    if (!S.builderState) return; // user navigated away
+    S.builderState.selected = updatedPlayers;
+    S.builderState.lineup.players = updatedPlayers;
+    S.builderState.lineup.lineupLabel = 'Live Stats · Updates with match data';
+    S.builderState.loading = false;
+    // Write live-statted players back into the saved team so calcTeamPts
+    // in the leaderboard reads exactly the same enriched data.
+    const savedTeam = S.myTeams[idx];
+    if (savedTeam) {
+      savedTeam.players = updatedPlayers;
+      persist();
+      // Sync into any contest this user belongs to for this match
+      for (const code of getMyContestCodes()) {
+        const ct = S.contests[code];
+        if (!ct || ct.match?.id !== savedTeam.match?.id) continue;
+        const me = ct.members.find(mb => mb.name === S.userName);
+        if (me && me.team) { me.team.players = updatedPlayers; saveContest(code, ct); }
+      }
+    }
+    render();
+  }).catch(() => {
+    if (!S.builderState) return;
+    S.builderState.loading = false;
+    S.builderState.lineup.lineupLabel = 'Saved Squad · Live stats unavailable';
+    render();
+  });
+}
+
+// ─── FETCH LIVE PLAYER STATS ─────────────────────────────────────────
+// ONE API call: GET /fixtures/players?fixture=ID
+// Returns per-player stats for every player in the match.
+// We merge into our saved squad objects by player ID so calcFantasyPts
+// picks up goals, assists, saves, cards, passes, etc.
+async function fetchLivePlayerStats(fixtureId, savedPlayers) {
+  // TWO parallel API calls: player stats + live fixture score.
+  // The fixture score is the ONLY reliable source for goals conceded —
+  // the per-player "goals.conceded" field is always null/0 during live matches.
+  const [statsData, fixtureData] = await Promise.all([
+    afFetch(`/fixtures/players?fixture=${fixtureId}`),
+    afFetch(`/fixtures?id=${fixtureId}`).catch(() => null),
+  ]);
+  if (!statsData) throw new Error('stats fetch failed');
+  const teams = statsData.response || [];
+
+  // ── Derive goals conceded per team from the live fixture score ──────
+  // homeTeamId → goals they conceded (= away goals scored), and vice versa.
+  const teamConceded = {};
+  const fixtureObj = fixtureData?.response?.[0];
+  // Detect if match went to ET or penalty shootout (beyond 90 min)
+  const fixtureStatusShort = (fixtureObj?.fixture?.status?.short || '').toUpperCase();
+  const hasET = (fixtureStatusShort === 'AET' || fixtureStatusShort === 'PEN');
+
+  if (fixtureObj) {
+    const homeId  = String(fixtureObj.teams?.home?.id || '');
+    const awayId  = String(fixtureObj.teams?.away?.id || '');
+    // Total goals (may include ET goals)
+    const homeGoals = fixtureObj.goals?.home ?? 0;
+    const awayGoals = fixtureObj.goals?.away ?? 0;
+    // Regular-time (90-min) score from score.fulltime.
+    // For FT matches this equals the total. For AET/PEN it excludes ET goals.
+    const ftHome = fixtureObj.score?.fulltime?.home ?? homeGoals;
+    const ftAway = fixtureObj.score?.fulltime?.away ?? awayGoals;
+    if (homeId) teamConceded[homeId] = awayGoals; // home conceded = away scored
+    if (awayId) teamConceded[awayId] = homeGoals; // away conceded = home scored
+
+    // Update S.builderMatch with both total and 90-min scores + status
+    if (S.builderMatch && String(S.builderMatch.id) === String(fixtureId)) {
+      S.builderMatch.score = { home: homeGoals, away: awayGoals };
+      // scoreRegular = goals at 90 min only (used for clean sheet — excludes ET)
+      S.builderMatch.scoreRegular = { home: ftHome, away: ftAway };
+      S.builderMatch.fixtureStatus = fixtureStatusShort;
+    }
+  }
+
+  // ── Build playerId → stats map ──────────────────────────────────────
+  // Fantasy points are based on REGULAR TIME only (90 min + stoppage).
+  // When the match went to AET or PEN:
+  //   • Cap player minutes at 90 so appearance/clean-sheet logic isn't skewed.
+  //   • Zero out penaltyScored / penaltyMissed / penaltySaved because the API
+  //     lumps shootout penalties together with open-play ones and we cannot
+  //     separate them reliably. (Penalty shootout stats don't count for fantasy.)
+  //   • Goals stat from the API already reflects only open-play/ET goals as
+  //     logged in the player's statistics — shootout goals are not in goals.total.
+  const statsMap = {};
+  for (const teamData of teams) {
+    const apiTeamId = String(teamData.team?.id || '');
+    const concededForTeam = teamConceded[apiTeamId] ?? null;
+    for (const entry of (teamData.players || [])) {
+      const pid = String(entry.player?.id);
+      const s = entry.statistics?.[0] || {};
+      if (!pid) continue;
+      const rawMins = s.games?.minutes ?? 0;
+      // Cap at 90 for ET/shootout matches so appearance/clean-sheet logic is correct
+      const cappedMins = hasET ? Math.min(rawMins, 90) : rawMins;
+      statsMap[pid] = {
+        minutes:        cappedMins,
+        goals:          s.goals?.total ?? 0,
+        assists:        s.goals?.assists ?? 0,
+        saves:          s.goals?.saves ?? 0,
+        // Use score-derived conceded; NEVER trust per-player goals.conceded (always 0/null live)
+        goalsConceded:  concededForTeam !== null ? concededForTeam : 0,
+        shotsOnTarget:  s.shots?.on ?? 0,
+        yellowCards:    s.cards?.yellow ?? 0,
+        redCards:       (s.cards?.red ?? 0) + (s.cards?.yellowred ?? 0),
+        // Zero out penalty stats when there was a shootout — API mixes shootout
+        // penalties with regular/ET ones; we cannot separate them, so exclude all.
+        penaltyScored:  hasET ? 0 : (s.penalty?.scored ?? 0),
+        penaltyMissed:  hasET ? 0 : (s.penalty?.missed ?? 0),
+        penaltySaved:   hasET ? 0 : (s.penalty?.saved ?? 0),
+        passesAccurate: s.passes?.accuracy ?? s.passes?.total ?? 0,
+        tackles:        s.tackles?.total ?? 0,
+        interceptions:  s.tackles?.interceptions ?? 0,
+        blocks:         s.tackles?.blocks ?? 0,
+        clearances:     s.duels?.won ?? 0,
+        rating:         parseFloat(s.games?.rating) || 6.5,
+        _isShootout:    hasET, // flag so calcFantasyPts can skip saves/SoT in ET
+      };
+    }
+  }
+
+  // ── Merge live stats into saved players ────────────────────────────
+  return savedPlayers.map(p => {
+    const live = statsMap[String(p.id)];
+    if (!live) return p; // not in API response — keep saved data
+    return {
+      ...p,
+      ...live,
+      // Always preserve identity fields from saved player
+      id: p.id, name: p.name, shortName: p.shortName,
+      pos: p.pos, teamId: p.teamId, teamShort: p.teamShort,
+      isStarting: p.isStarting, _inSquad: true,
+    };
+  });
+}
+
+function confirmDeleteTeam(idx) {
+  const team=S.myTeams[idx];
+  if(!team) return;
+  const matchOver=isTeamLocked(team);
+  const msg=matchOver
+    ? `Remove your team for ${team.match.homeTeam.name} vs ${team.match.awayTeam.name}? The match is over so this team can no longer be edited.`
+    : `Delete your team for ${team.match.homeTeam.name} vs ${team.match.awayTeam.name}?`;
+
+  // Show inline confirmation modal (replaces blocked confirm() dialog)
+  const overlay=ce('div');
+  overlay.className='modal-overlay';
+  overlay.style.alignItems='center';
+  overlay.style.padding='24px';
+
+  const sheet=ce('div');
+  sheet.style.cssText='width:100%;max-width:380px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;';
+  sheet.innerHTML=`
+    <div style="font-size:32px;text-align:center;margin-bottom:12px;">🗑</div>
+    <div style="font-size:16px;font-weight:800;text-align:center;margin-bottom:8px;">Delete Team?</div>
+    <div style="font-size:13px;color:var(--muted);text-align:center;line-height:1.6;margin-bottom:20px;">${msg}</div>
+    <div style="display:flex;gap:10px;">
+      <button id="_del_cancel" style="flex:1;background:var(--subtle);color:var(--text);border:1px solid var(--border);padding:13px 0;border-radius:10px;font-size:14px;font-weight:700;">Cancel</button>
+      <button id="_del_confirm" style="flex:1;background:var(--red);color:#fff;border:none;padding:13px 0;border-radius:10px;font-size:14px;font-weight:800;">Delete</button>
+    </div>`;
+  overlay.appendChild(sheet);
+  document.getElementById('app').appendChild(overlay);
+
+  sheet.querySelector('#_del_cancel').onclick=()=>overlay.remove();
+  sheet.querySelector('#_del_confirm').onclick=()=>{
+    overlay.remove();
+    S.myTeams.splice(idx,1);
+    persist();
+    render();
+  };
+}
+
+// ─── CONTEST SCREEN ──────────────────────────────────────────────────
+function renderContest() {
+  const div=ce('div');
+  div.className='animate-in';
+  div.style.padding='16px';
+
+  // Header
+  div.innerHTML=`
+    <div style="font-size:20px;font-weight:900;margin-bottom:4px;">🏆 Contests</div>
+    <div style="color:var(--muted);font-size:13px;margin-bottom:20px;">Compete with friends for the top spot</div>`;
+
+  // Tab row
+  const tabs=ce('div');
+  tabs.className='tab-row';
+  tabs.innerHTML=`
+    <button class="ctab ${S.contestMode!=='join'&&S.contestMode!=='view'?'active':'inactive'}" onclick="setContestMode(null)">Create</button>
+    <button class="ctab ${S.contestMode==='join'?'active':'inactive'}" onclick="setContestMode('join')">Join</button>
+    <button class="ctab ${S.contestMode==='view'?'active':'inactive'}" onclick="setContestMode('view')">My Contests</button>`;
+  div.appendChild(tabs);
+
+  const body=ce('div');
+  body.id='contest-body';
+
+  if(S.contestMode==='join') {
+    body.innerHTML=joinUI();
+  } else if(S.contestMode==='view') {
+    body.appendChild(myContestsUI());
+  } else {
+    body.appendChild(createContestUI());
+  }
+
+  div.appendChild(body);
+  return div;
+}
+
+function setContestMode(mode) {
+  S.contestMode=mode;
+  S.activeContest=null;
+  navigate('contest');
+}
+
+function createContestUI() {
+  const div=ce('div');
+
+  // Name prompt
+  const nameSection=ce('div');
+  nameSection.style.cssText='background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;';
+  nameSection.innerHTML=`
+    <div style="font-size:15px;font-weight:800;margin-bottom:12px;">Your Name</div>
+    <input id="username-input" value="${S.userName}" placeholder="Enter your display name"
+      style="width:100%;background:var(--subtle);border:1px solid var(--border);border-radius:10px;padding:12px;color:var(--text);font-size:14px;font-weight:600;outline:none;box-sizing:border-box;"
+      oninput="S.userName=this.value;localStorage.setItem('kickoff_name',this.value)"/>`;
+  div.appendChild(nameSection);
+
+  // Pick from teams the user has already built
+  const teamSection=ce('div');
+  teamSection.style.cssText='background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;';
+
+  if(S.myTeams.length===0) {
+    // No teams built yet — guide them to build one first
+    teamSection.innerHTML=`
+      <div style="font-size:15px;font-weight:800;margin-bottom:8px;">Select Your Team</div>
+      <div style="color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:16px;">
+        You haven't built any fantasy teams yet.<br>Build a team for a match first, then come back here to create a contest for it.
+      </div>
+      <button onclick="navigate('matches')" style="width:100%;background:var(--accent);color:#000;border:none;padding:13px;border-radius:10px;font-size:13px;font-weight:800;">Browse Matches &amp; Build a Team →</button>`;
+  } else {
+    teamSection.innerHTML=`
+      <div style="font-size:15px;font-weight:800;margin-bottom:4px;">Select Your Team</div>
+      <div style="color:var(--muted);font-size:12px;margin-bottom:14px;">Create a contest for one of your built teams</div>`;
+
+    S.myTeams.forEach(team=>{
+      const m=team.match;
+      const hc=getTeamColor(m.homeTeam.name);
+      const ac=getTeamColor(m.awayTeam.name);
+      // Check if a contest already exists for this match
+      const existingContest=Object.entries(S.contests).find(([,c])=>c.match.id===m.id&&c.owner===S.userName);
+
+      const btn=ce('button');
+      btn.style.cssText=`width:100%;background:var(--subtle);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:left;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:12px;`;
+      btn.innerHTML=`
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <div style="width:28px;height:28px;border-radius:7px;background:${hc}22;border:1.5px solid ${hc}55;color:${hc};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;">${(m.homeTeam.shortName||m.homeTeam.name).slice(0,3).toUpperCase()}</div>
+          <div style="width:28px;height:28px;border-radius:7px;background:${ac}22;border:1.5px solid ${ac}55;color:${ac};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;">${(m.awayTeam.shortName||m.awayTeam.name).slice(0,3).toUpperCase()}</div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.homeTeam.name} vs ${m.awayTeam.name}</div>
+          <div style="color:var(--muted);font-size:11px;margin-top:2px;">${m.competition} · 👑 ${team.captain?.name||'No captain'}</div>
+        </div>
+        ${existingContest
+          ? `<div style="font-size:10px;font-weight:700;color:var(--accent);background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.25);border-radius:6px;padding:3px 7px;flex-shrink:0;">ACTIVE</div>`
+          : `<div style="font-size:11px;font-weight:700;color:#000;background:var(--accent);border-radius:6px;padding:4px 10px;flex-shrink:0;">Create →</div>`
+        }`;
+      btn.onclick=()=>{
+        if(existingContest) {
+          // Jump straight to the existing contest leaderboard
+          viewContest(existingContest[0]);
+        } else {
+          createContest(m);
+        }
+      };
+      teamSection.appendChild(btn);
+    });
+  }
+  div.appendChild(teamSection);
+
+  // How contests work
+  const how=ce('div');
+  how.className='how-card';
+  how.innerHTML=`<div style="font-size:15px;font-weight:800;margin-bottom:16px;">How Contests Work</div>
+    ${[
+      ['⚡','Create a private contest','Get a unique 6-letter code'],
+      ['📲','Share the 6-letter code','Friends join from any phone — no link needed'],
+      ['🏗','Everyone builds a team','Same match, pick your best 11'],
+      ['🏆','Leaderboard updates live','Top scorer wins!'],
+    ].map(([icon,title,desc])=>`
+      <div class="how-row">
+        <div class="how-icon">${icon}</div>
+        <div>
+          <div style="font-size:14px;font-weight:700;">${title}</div>
+          <div style="color:var(--muted);font-size:12px;">${desc}</div>
+        </div>
+      </div>`).join('')}`;
+  div.appendChild(how);
+
+  return div;
+}
+
+function createContest(match) {
+  if(!S.userName.trim()) {
+    alert('Please enter your name first!');
+    return;
+  }
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const code=[...Array(6)].map(()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+
+  const contest = {
+    code,   // embed code inside contest so it survives URL decode
+    match,
+    owner: S.userName,
+    members:[{
+      name:S.userName,
+      pts: 0,
+      team: S.myTeams.find(t=>t.match.id===match.id)||null,
+      isMe: true,
+    }],
+    createdAt: Date.now(),
+  };
+  S.contests[code] = contest;
+  saveContest(code, contest);
+  addMyContestCode(code);
+  showContestCreated(code, match);
+}
+
+function showContestCreated(code, match) {
+  const overlay=ce('div');
+  overlay.className='modal-overlay';
+  overlay.onclick=()=>overlay.remove();
+
+  const sheet=ce('div');
+  sheet.className='modal-sheet slide-up';
+  sheet.onclick=e=>e.stopPropagation();
+
+  const shareLink = contestShareLink(code, S.contests[code]);
+
+  sheet.innerHTML=`
+    <div class="modal-handle"></div>
+    <div style="font-size:19px;font-weight:900;margin-bottom:4px;">🎉 Contest Created!</div>
+    <div style="color:var(--muted);font-size:12px;margin-bottom:16px;">${match.homeTeam.name} vs ${match.awayTeam.name}</div>
+
+    <div style="background:rgba(0,229,160,0.08);border:2px solid rgba(0,229,160,0.4);border-radius:14px;padding:16px;margin-bottom:14px;">
+      <div style="font-size:11px;color:var(--accent);font-weight:800;margin-bottom:10px;">⚡ OPTION 1 — INSTANT LINK (Recommended)</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5;">Send this link via WhatsApp / Telegram. Friends tap it and they're in instantly — no typing needed.</div>
+      <div style="font-size:9px;color:var(--muted);word-break:break-all;background:var(--subtle);border-radius:8px;padding:8px;margin-bottom:10px;line-height:1.4;" id="share-link-text">${shareLink}</div>
+      <div style="display:flex;gap:8px;">
+        <button id="copy-link-btn" onclick="copyShareLink('${code}')" style="flex:1;background:var(--accent);color:#000;border:none;padding:12px;border-radius:10px;font-size:13px;font-weight:800;">📋 Copy Link</button>
+        <button onclick="shareOnWhatsApp('${code}')" style="flex:1;background:#25D366;color:#fff;border:none;padding:12px;border-radius:10px;font-size:13px;font-weight:800;">💬 WhatsApp</button>
+      </div>
+    </div>
+
+    <div style="background:var(--subtle);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;">
+      <div style="font-size:11px;color:var(--muted);font-weight:800;margin-bottom:6px;">🔑 OPTION 2 — CODE ENTRY</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Friends go to Contest → Join and type this code:</div>
+      <div style="text-align:center;letter-spacing:10px;font-size:32px;font-weight:900;color:var(--accent);padding:10px 0;">${code}</div>
+      <button onclick="copyCode('${code}');this.textContent='✓ Code Copied!'" style="width:100%;background:var(--subtle);color:var(--text);border:1px solid var(--border);padding:10px;border-radius:10px;font-size:13px;font-weight:700;">📋 Copy Code</button>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:4px;">
+      <button onclick="viewContest('${code}');this.closest('.modal-overlay').remove();" style="flex:1;background:var(--subtle);color:var(--text);border:1px solid var(--border);padding:12px;border-radius:10px;font-size:13px;font-weight:700;">View Contest →</button>
+      <button onclick="this.closest('.modal-overlay').remove();" style="flex:1;background:transparent;color:var(--muted);border:1px solid var(--border);padding:12px;border-radius:10px;font-size:13px;">Close</button>
+    </div>`;
+
+  overlay.appendChild(sheet);
+  document.getElementById('app').appendChild(overlay);
+}
+
+function copyShareLink(code) {
+  const contest = S.contests[code];
+  if (!contest) return;
+  const link = contestShareLink(code, contest);
+  const btn = document.getElementById('copy-link-btn');
+  copyShareLinkFallback(link, btn);
+}
+
+function copyCode(code) {
+  const btn = document.getElementById('copy-code-btn');
+  copyShareLinkFallback(code, btn);
+}
+
+function joinUI() {
+  const prefill = S._prefillCode || '';
+  if (S._prefillCode) S._prefillCode = null; // consume once
+  return `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px;">
+      <div style="font-size:15px;font-weight:800;margin-bottom:4px;">Your Name</div>
+      <div style="color:var(--muted);font-size:12px;margin-bottom:12px;">So others can see you on the leaderboard</div>
+      <input value="${S.userName}" placeholder="Your display name"
+        style="width:100%;background:var(--subtle);border:1px solid var(--border);border-radius:10px;padding:12px;color:var(--text);font-size:14px;font-weight:600;outline:none;box-sizing:border-box;margin-bottom:16px;"
+        oninput="S.userName=this.value;localStorage.setItem('kickoff_name',this.value)" id="join-name"/>
+      
+      <div style="font-size:15px;font-weight:800;margin-bottom:4px;">Enter Contest Code</div>
+      <div style="color:var(--muted);font-size:12px;margin-bottom:12px;">Type the 6-letter code your friend shared</div>
+      <input id="join-code" placeholder="e.g. ABX72K" maxlength="6" value="${prefill}"
+        oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');document.getElementById('join-error').style.display='none';"
+        style="width:100%;background:var(--subtle);border:2px solid var(--border);border-radius:10px;padding:14px;color:var(--accent);font-size:28px;font-weight:900;letter-spacing:12px;text-align:center;outline:none;box-sizing:border-box;margin-bottom:10px;text-transform:uppercase;"/>
+      <div id="join-error" style="display:none;background:rgba(255,59,92,0.08);border:1px solid rgba(255,59,92,0.25);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--red);margin-bottom:10px;line-height:1.7;"></div>
+      <button onclick="joinContestByCode()" style="width:100%;background:var(--accent);color:#000;border:none;padding:15px;border-radius:12px;font-size:15px;font-weight:900;">Join Contest →</button>
+    </div>
+    <div style="background:rgba(0,229,160,0.06);border:1px solid rgba(0,229,160,0.2);border-radius:12px;padding:14px 16px;display:flex;gap:10px;align-items:flex-start;">
+      <div style="font-size:18px;margin-top:1px;">💡</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.7;">
+        <strong style="color:var(--text);">Got a link instead?</strong><br>
+        Just open it in your browser — you'll be joined automatically. No need to type the code.
+      </div>
+    </div>`;
+}
+
+function generateDemoCodes() {
+  // Create some demo contests if none exist
+  if(Object.keys(S.contests).length===0) {
+    const demoMatches=[
+      {id:'demo1',homeTeam:{id:'h1',name:'Arsenal',shortName:'ARS'},awayTeam:{id:'a1',name:'Chelsea',shortName:'CHE'},competition:'Premier League',kickoffUtc:new Date(Date.now()+3600000).toISOString(),status:'upcoming',score:null,minute:null,venue:'Emirates Stadium, London'},
+      {id:'demo2',homeTeam:{id:'h2',name:'Real Madrid',shortName:'RMA'},awayTeam:{id:'a2',name:'Barcelona',shortName:'BAR'},competition:'La Liga',kickoffUtc:new Date(Date.now()-1800000).toISOString(),status:'live',score:{home:1,away:0},minute:45,venue:'Santiago Bernabeu, Madrid'},
+    ];
+    const FAKE_NAMES=['Alex','Jamie','Sam','Jordan','Casey','Morgan','Taylor','Riley','Drew','Blake'];
+    demoMatches.forEach(m=>{
+      const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const code=[...Array(6)].map(()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+      const memberCount=Math.floor(Math.random()*8)+3;
+      const members=[];
+      for(let i=0;i<memberCount;i++){
+        members.push({name:FAKE_NAMES[i%FAKE_NAMES.length]+(i>=FAKE_NAMES.length?Math.floor(i/FAKE_NAMES.length):''),pts:Math.floor(Math.random()*120)+5,team:null,isMe:false});
+      }
+      members.sort((a,b)=>b.pts-a.pts);
+      S.contests[code]={match:m,owner:members[0].name,members,createdAt:Date.now()-Math.random()*3600000};
+    });
+  }
+  return Object.entries(S.contests).slice(0,3).map(([code,c])=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--subtle);border-radius:10px;margin-bottom:8px;">
+      <div>
+        <div style="font-size:13px;font-weight:800;color:var(--accent);letter-spacing:4px;">${code}</div>
+        <div style="color:var(--muted);font-size:11px;">${c.match.homeTeam.name} vs ${c.match.awayTeam.name} · ${c.members.length} players</div>
+      </div>
+      <button onclick="prefillCode('${code}')" style="background:var(--accent);color:#000;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;">Use</button>
+    </div>`).join('');
+}
+
+function prefillCode(code) {
+  const input=document.getElementById('join-code');
+  if(input) input.value=code;
+}
+
+async function joinContestByCode() {
+  const nameEl = document.getElementById('join-name');
+  const codeEl = document.getElementById('join-code');
+  const joinBtn = document.querySelector('button[onclick="joinContestByCode()"]');
+  const errEl   = document.getElementById('join-error');
+
+  const name = (nameEl?.value || S.userName).trim();
+  const code = (codeEl?.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  // Hide any previous error
+  if (errEl) errEl.style.display = 'none';
+
+  if (!name) {
+    if (errEl) { errEl.style.display='block'; errEl.textContent='Please enter your name first.'; }
+    else alert('Please enter your name!');
+    return;
+  }
+  if (code.length !== 6) {
+    if (errEl) { errEl.style.display='block'; errEl.textContent='Please enter the full 6-character code.'; }
+    else alert('Please enter a 6-letter code!');
+    return;
+  }
+
+  // Show loading
+  if (joinBtn) { joinBtn.textContent = '🔍 Looking up contest…'; joinBtn.disabled = true; }
+
+  // Try memory cache first (fast), then all cloud backends
+  let contest = S.contests[code] || await loadContest(code);
+
+  if (joinBtn) { joinBtn.textContent = 'Join Contest →'; joinBtn.disabled = false; }
+
+  if (!contest) {
+    if (errEl) {
+      errEl.style.display = 'block';
+      errEl.innerHTML = `<strong>Contest not found for code "${code}".</strong><br><br>
+        • Double-check the code with the person who created the contest<br>
+        • Codes are 6 characters: letters and numbers only (e.g. AB3X7K)<br>
+        • Ask them to share the <strong>invite link</strong> instead — it's more reliable on mobile`;
+    } else {
+      alert('Contest not found. Check the code and try again.');
+    }
+    return;
+  }
+
+  // Save name
+  S.userName = name;
+  localStorage.setItem('kickoff_name', name);
+
+  // Add or update member
+  const existing = contest.members.find(m => m.name === name);
+  if (!existing) {
+    const joinTeam = S.myTeams.find(t => t.match?.id === contest.match?.id) || null;
+    contest.members.push({ name, pts: 0, team: joinTeam, isMe: true });
+    contest.members.sort((a, b) => b.pts - a.pts);
+  } else {
+    existing.isMe = true;
+    if (!existing.team) {
+      existing.team = S.myTeams.find(t => t.match?.id === contest.match?.id) || null;
+    }
+  }
+
+  S.contests[code] = contest;
+  addMyContestCode(code);
+  await saveContest(code, contest); // write back so the creator sees this user on leaderboard
+  viewContest(code);
+}
+
+function viewContest(code) {
+  S.activeContest=code;
+  S.contestMode='view';
+  navigate('contest');
+}
+
+function myContestsUI() {
+  const div=ce('div');
+  const myCodes=Object.entries(S.contests);
+
+  if(S.activeContest && S.contests[S.activeContest]) {
+    div.appendChild(leaderboardUI(S.activeContest));
+    return div;
+  }
+
+  if(myCodes.length===0) {
+    div.innerHTML=`<div style="text-align:center;padding:40px 20px;">
+      <div style="font-size:48px;margin-bottom:12px;">🏆</div>
+      <div style="font-size:16px;font-weight:800;margin-bottom:8px;">No Contests Yet</div>
+      <div style="color:var(--muted);font-size:13px;margin-bottom:20px;">Create or join a contest to see it here</div>
+      <button onclick="setContestMode(null)" style="background:var(--accent);color:#000;border:none;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:800;">Create Contest</button>
+    </div>`;
+    return div;
+  }
+
+  myCodes.forEach(([code,c])=>{
+    const card=ce('div');
+    card.style.cssText='background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer;';
+    card.onclick=()=>{S.activeContest=code;render();};
+    const leader=c.members[0];
+    card.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px;">
+        <div>
+          <div style="font-size:14px;font-weight:800;">${c.match.homeTeam.name} vs ${c.match.awayTeam.name}</div>
+          <div style="color:var(--muted);font-size:11px;">${c.match.competition}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="color:var(--accent);font-size:13px;font-weight:900;letter-spacing:3px;">${code}</div>
+          <div style="color:var(--muted);font-size:11px;">${c.members.length} player${c.members.length!==1?'s':''}</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:12px;color:var(--muted);">🥇 Leader: <span style="color:var(--text);font-weight:700;">${leader?.name||'—'}</span> (${leader?.team ? fmtPts(calcTeamPts(leader.team, S.matches.find(m=>m.id===c.match.id)||c.match)) : 0} pts)</div>
+        <button style="background:var(--accent);color:#000;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;">View →</button>
+      </div>`;
+    div.appendChild(card);
+  });
+
+  return div;
+}
+
+function leaderboardUI(code) {
+  const contest=S.contests[code];
+  const div=ce('div');
+  const match = contest.match;
+
+  // Has the match kicked off? Determines team visibility.
+  const kicked = Date.now() >= new Date(match.kickoffUtc).getTime();
+
+  // Compute real pts from each member's stored team via calcTeamPts
+  // (identical algorithm to "View Team" — single source of truth).
+  const liveMatch = S.matches.find(m=>m.id===match.id) || match;
+  const membersWithPts = contest.members.map(mb => ({
+    ...mb,
+    pts: mb.team ? calcTeamPts(mb.team, liveMatch) : 0,
+  }));
+  membersWithPts.sort((a,b)=>b.pts-a.pts);
+
+  // Back button + contest header
+  div.innerHTML=`
+    <button onclick="S.activeContest=null;render();" style="background:var(--subtle);border:none;color:var(--text);padding:8px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;">← All Contests</button>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px;">
+        <div>
+          <div style="font-size:16px;font-weight:900;">${match.homeTeam.name} vs ${match.awayTeam.name}</div>
+          <div style="color:var(--muted);font-size:12px;">${match.competition}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="color:var(--accent);font-size:16px;font-weight:900;letter-spacing:4px;">${code}</div>
+          <div style="color:var(--muted);font-size:11px;">${contest.members.length} player${contest.members.length!==1?'s':''}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button onclick="copyCode('${code}');this.textContent='✓ Copied!'" id="copy-code-btn" style="flex:1;background:var(--subtle);color:var(--text);border:1px solid var(--border);padding:10px;border-radius:8px;font-size:12px;font-weight:700;">📋 Copy Code</button>
+        <button onclick="shareOnWhatsApp('${code}')" style="flex:1;background:#25D366;color:#fff;border:none;padding:10px;border-radius:8px;font-size:12px;font-weight:700;">💬 WhatsApp</button>
+        ${kicked
+          ? `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.3);color:var(--accent);font-size:10px;font-weight:800;padding:6px 10px;border-radius:8px;">🟢 LIVE • All teams visible</span>`
+          : `<span style="display:inline-flex;align-items:center;gap:4px;background:var(--subtle);border:1px solid var(--border);color:var(--muted);font-size:10px;font-weight:700;padding:6px 10px;border-radius:8px;">⏲ Pre-kickoff • Teams hidden</span>`
+        }
+      </div>
+    </div>`;
+
+  const lbTitle=ce('div');
+  lbTitle.className='section-head';
+  lbTitle.textContent='LEADERBOARD';
+  div.appendChild(lbTitle);
+
+  membersWithPts.forEach((member,i)=>{
+    const entry=ce('div');
+    entry.className='lb-entry'+(member.isMe?' lb-me':'');
+    const rankClass=i===0?'gold':i===1?'silver':i===2?'bronze':'other';
+    const rankLabel=i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`;
+
+    // "View Team" button: only after kickoff, and only if member has a team
+    let viewBtn = '';
+    if (kicked) {
+      viewBtn = member.team
+        ? `<button onclick="openContestMemberTeam('${code}','${member.name.replace(/'/g,"\'")}')"
+             style="background:var(--subtle);color:var(--text);border:1px solid var(--border);padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;white-space:nowrap;margin-right:6px;">👁 Team</button>`
+        : `<span style="color:var(--muted);font-size:10px;margin-right:6px;">No team</span>`;
+    }
+
+    entry.innerHTML=`
+      <div class="lb-rank ${rankClass}">${rankLabel}</div>
+      <div class="lb-name">${member.name}${member.isMe?' <span style="color:var(--accent);font-size:10px;">(you)</span>':''}</div>
+      ${viewBtn}
+      <div style="text-align:right;min-width:46px;">
+        <div class="lb-pts">${fmtPts(member.pts)}</div>
+        <div style="color:var(--muted);font-size:10px;">pts</div>
+      </div>`;
+    div.appendChild(entry);
+  });
+
+  if(contest.members.length<10) {
+    const invite=ce('div');
+    invite.style.cssText='text-align:center;padding:16px;color:var(--muted);font-size:13px;border:1px dashed var(--border);border-radius:12px;margin-top:8px;';
+    invite.innerHTML=`Share code <span style="color:var(--accent);font-weight:700;letter-spacing:2px;">${code}</span> with friends — join from any phone!<br><span style="font-size:11px;">Up to ${10-contest.members.length} more spots available</span>`;
+    div.appendChild(invite);
+  }
+
+  return div;
+}
+
+// Open any contest member's team in read-only builder view (post-kickoff only)
+function openContestMemberTeam(code, memberName) {
+  const contest = S.contests[code];
+  if (!contest) return;
+  const member = contest.members.find(m=>m.name===memberName);
+  if (!member || !member.team) return;
+  const team = member.team;
+  const liveMatch = S.matches.find(m=>m.id===contest.match.id) || contest.match;
+  S.builderMatch = liveMatch;
+  const taggedPlayers = team.players.map(p=>({...p, _inSquad:true}));
+  S.builderState = {
+    lineup:{lineupsConfirmed:false,lineupLabel:`${memberName}'s team • Fetching live stats…`,players:taggedPlayers},
+    loading:true, error:null,
+    selected:taggedPlayers,
+    captain:team.captain?.id||null,
+    vc:team.vc?.id||null,
+    filter:'all', view:'pitch',
+    submitted:false,
+    readOnly:true,
+    _returnToContest:code,
+  };
+  S.tab='builder';
+  render();
+  fetchLivePlayerStats(contest.match.id, taggedPlayers).then(updatedPlayers=>{
+    if (!S.builderState) return;
+    S.builderState.selected = updatedPlayers;
+    S.builderState.lineup.players = updatedPlayers;
+    S.builderState.lineup.lineupLabel = `${memberName}'s team • Live stats`;
+    S.builderState.loading = false;
+    // Write live-statted players back into member.team so the leaderboard
+    // calcTeamPts reads identical data to what the pitch is showing.
+    const ct = S.contests[code];
+    if (ct) {
+      const mb = ct.members.find(m=>m.name===memberName);
+      if (mb && mb.team) { mb.team.players = updatedPlayers; saveContest(code, ct); }
+    }
+    render();
+  }).catch(()=>{
+    if (!S.builderState) return;
+    S.builderState.loading = false;
+    S.builderState.lineup.lineupLabel = `${memberName}'s team`;
+    render();
+  });
+}
+
+// ─── OPEN CONTEST FOR MATCH ──────────────────────────────────────────
+function openContestForMatch(matchId) {
+  const match=S.matches.find(m=>m.id===matchId);
+  if(!match) return;
+
+  // Quick create modal
+  const overlay=ce('div');
+  overlay.className='modal-overlay';
+  overlay.onclick=()=>overlay.remove();
+
+  const sheet=ce('div');
+  sheet.className='modal-sheet slide-up';
+  sheet.onclick=e=>e.stopPropagation();
+  sheet.innerHTML=`
+    <div class="modal-handle"></div>
+    <div style="font-size:19px;font-weight:900;margin-bottom:4px;">🏆 Contests</div>
+    <div style="color:var(--muted);font-size:12px;margin-bottom:20px;">${match.homeTeam.name} vs ${match.awayTeam.name}</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button onclick="this.closest('.modal-overlay').remove();S.contestMode=null;navigate('contest');" 
+        style="background:var(--accent);color:#000;border:none;padding:14px;border-radius:12px;font-size:14px;font-weight:800;">⚡ Create Private Contest</button>
+      <button onclick="this.closest('.modal-overlay').remove();S.contestMode='join';navigate('contest');"
+        style="background:var(--subtle);color:var(--text);border:1px solid var(--border);padding:14px;border-radius:12px;font-size:14px;font-weight:700;">🔑 Join with Code</button>
+      <button onclick="this.closest('.modal-overlay').remove();"
+        style="background:transparent;color:var(--muted);border:none;padding:10px;font-size:13px;">Cancel</button>
+    </div>`;
+
+  overlay.appendChild(sheet);
+  document.getElementById('app').appendChild(overlay);
+}
+
+// ─── SQUAD BUILDER ────────────────────────────────────────────────────
+function openBuilder(matchId) {
+  const match=S.matches.find(m=>m.id===matchId);
+  if(!match) return;
+  S.builderMatch=match;
+
+  // ── 45-minute gate ──────────────────────────────────────────────────
+  // Only fetch lineups when kick-off is ≤45 min away (or already past).
+  const msToKickoff = new Date(match.kickoffUtc) - Date.now();
+  const within45min = msToKickoff <= 45 * 60 * 1000;
+
+  S.builderState={
+    lineup:null,
+    loading: within45min,    // show spinner only when we'll actually fetch
+    error:null,
+    selected:[],captain:null,vc:null,
+    filter:'all',view:'list',
+    submitted:false,
+  };
+  S.tab='builder';
+  render();
+
+  if (within45min) {
+    // ONE lineup API call for this specific match only.
+    fetchFreshLineup(match)
+      .then(data=>{
+        S.builderState.lineup={...data, players: data.players||[]};
+        S.builderState.loading=false;
+        // Update the lineup status so the badge on the match card is correct
+        // if the user navigates back.
+        if (data.lineupsConfirmed) {
+          S.lineupStatus[matchId] = 'confirmed';
+        }
+        if(S.tab==='builder') render();
+      })
+      .catch(e=>{
+        S.builderState.error=e.message;
+        S.builderState.loading=false;
+        if(S.tab==='builder') render();
+      });
+  } else {
+    // Too early — show a friendly message in the builder instead of fetching.
+    const minsLeft = Math.ceil(msToKickoff / 60000);
+    const hoursLeft = Math.floor(minsLeft / 60);
+    const timeLabel = hoursLeft > 0
+      ? `${hoursLeft}h ${minsLeft % 60}m`
+      : `${minsLeft}m`;
+    S.builderState.lineup = {
+      lineupsConfirmed: false,
+      lineupLabel: `⏳ Lineups available ~45 min before kick-off (${timeLabel} to go)`,
+      players: [],
+    };
+    S.builderState.loading = false;
+    render();
+  }
+}
+
+// One single API call: GET /fixtures/lineups?fixture=ID
+// Parses actual player names for both teams from startXI.
+// Falls back to WC squad or placeholder only if API returns no startXI data.
+async function fetchFreshLineup(match) {
+  const matchId = match.id;
+  const home    = match.homeTeam;
+  const away    = match.awayTeam;
+
+  try {
+    let _lineupData = null;
+    try { _lineupData = await afFetch(`/fixtures/lineups?fixture=${matchId}`); } catch(_) {}
+    if (_lineupData) {
+      const data = _lineupData;
+      const sides = data.response || [];
+
+      // Cache raw for "View Starting XI" modal (in-memory only)
+      if (sides.length > 0) {
+        _lineupRaw[matchId] = sides;
+      }
+
+      const hasXI = sides.some(s => (s.startXI || []).length > 0);
+      if (hasXI) {
+        const players = [];
+        for (const side of sides) {
+          const tid    = String(side.team?.id);
+          const tshort = (side.team?.name || '').slice(0,3).toUpperCase();
+          for (const p of (side.startXI || [])) {
+            const pl = p.player;
+            players.push({
+              id: String(pl.id), name: pl.name || `Player ${pl.id}`,
+              shortName: pl.name || `Player ${pl.id}`,
+              pos: normPos(pl.pos || pl.position, pl.grid),
+              teamId: tid, teamShort: tshort, isStarting: true,
+              rating: 6.8, goals: 0, assists: 0, photo: pl.photo || '',
+            });
+          }
+          for (const p of (side.substitutes || [])) {
+            const pl = p.player;
+            players.push({
+              id: String(pl.id), name: pl.name || `Player ${pl.id}`,
+              shortName: pl.name || `Player ${pl.id}`,
+              pos: normPos(pl.pos || pl.position, pl.grid),
+              teamId: tid, teamShort: tshort, isStarting: false,
+              rating: 6.2, goals: 0, assists: 0, photo: pl.photo || '',
+            });
+          }
+        }
+        const homeFm = sides.find(s => String(s.team?.id) === String(home.id))?.formation || '4-3-3';
+        const awayFm = sides.find(s => String(s.team?.id) === String(away.id))?.formation || '4-3-3';
+        const lineup = {
+          lineupsConfirmed: true,
+          lineupLabel: 'Official Starting XI',
+          formation: { home: homeFm, away: awayFm },
+          players,
+        };
+        // Update in-memory cache so badge patches correctly on back-navigation
+        _lineupCache[matchId] = lineup;
+        S.lineupStatus[matchId] = 'confirmed';
+        patchLineupBadge(matchId);
+        return lineup;
+      }
+    }
+  } catch (_) { /* fall through to named squad / placeholder */ }
+
+  // ── Fallback 1: WC 2026 named squads (no API cost) ──
+  {
+    const homeSquadDef = getWC2026Squad(home.name);
+    const awaySquadDef = getWC2026Squad(away.name);
+    if (homeSquadDef && awaySquadDef) {
+      const homePlayers = buildLineupFromNamedSquad(homeSquadDef, home.id, home.shortName);
+      const awayPlayers = buildLineupFromNamedSquad(awaySquadDef, away.id, away.shortName);
+      return {
+        lineupsConfirmed: false,
+        lineupLabel: 'Expected Starting XI · Official lineup not yet released',
+        formation: { home: '4-3-3', away: '4-3-3' },
+        players: [...homePlayers, ...awayPlayers],
+      };
+    }
+  }
+
+  // ── Fallback 2: numbered placeholders ──
+  const fallbackPlayers = [];
+  [[home, 'H'], [away, 'A']].forEach(([team, suffix]) => {
+    const positions = [
+      ...Array(1).fill('GK'), ...Array(4).fill('DEF'),
+      ...Array(4).fill('MID'), ...Array(2).fill('FWD'),
+      'GK','DEF','MID','FWD',
+    ];
+    positions.forEach((pos, i) => {
+      fallbackPlayers.push({
+        id:        `${team.id}_fb_${i}`,
+        name:      `${team.shortName} Player ${i + 1}`,
+        shortName: `${team.shortName} ${i + 1}`,
+        pos, teamId: String(team.id), teamShort: team.shortName,
+        isStarting: i < 11, rating: 6.5, goals: 0, assists: 0,
+      });
+    });
+  });
+  return {
+    lineupsConfirmed: false,
+    lineupLabel: 'Expected Lineups',
+    formation: { home: '4-4-2', away: '4-3-3' },
+    players: fallbackPlayers,
+  };
+}
+
+function renderBuilder() {
+  const wrap=ce('div');
+  wrap.style.cssText='display:flex;flex-direction:column;height:100dvh;background:var(--bg);';
+  wrap.id='builder-wrap';
+
+  const bs=S.builderState;
+  const m=S.builderMatch;
+  const hc=getTeamColor(m.homeTeam.name);
+  const ac=getTeamColor(m.awayTeam.name);
+  const isReadOnly=!!bs.readOnly;
+  const isEditing=bs.editingTeamIdx!=null;
+  const backDest=isEditing?'myteams':'matches';
+
+  const homeCount=bs.selected.filter(p=>p.teamId===m.homeTeam.id).length;
+  const awayCount=bs.selected.filter(p=>p.teamId===m.awayTeam.id).length;
+  const gkCount=bs.selected.filter(p=>p.pos==='GK').length;
+  const defCount=bs.selected.filter(p=>p.pos==='DEF').length;
+  const midCount=bs.selected.filter(p=>p.pos==='MID').length;
+  const fwdCount=bs.selected.filter(p=>p.pos==='FWD').length;
+  const posOk=gkCount===1&&defCount>=3&&defCount<=5&&midCount>=2&&midCount<=5&&fwdCount>=1&&fwdCount<=3;
+  const valid=bs.selected.length===11&&bs.captain&&bs.vc&&homeCount>=4&&awayCount>=4&&posOk;
+
+  if(bs.submitted) {
+    wrap.innerHTML=`
+      <div style="display:flex;flex-direction:column;height:100%;align-items:center;justify-content:center;padding:32px;text-align:center;">
+        <div style="font-size:64px;margin-bottom:16px;animation:fadeIn 0.5s ease;">🎉</div>
+        <div style="font-size:24px;font-weight:900;margin-bottom:8px;">Team Locked In!</div>
+        <div style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:28px;">
+          Your squad for <strong style="color:var(--text);">${m.homeTeam.name} vs ${m.awayTeam.name}</strong> is set. Points will update as the match progresses.
+        </div>
+        <div style="display:flex;gap:10px;width:100%;max-width:300px;">
+          <button onclick="saveTeamAndExit()" style="flex:1;background:var(--accent);color:#000;border:none;padding:14px;border-radius:12px;font-size:14px;font-weight:800;">Save & Exit</button>
+        </div>
+      </div>`;
+    return wrap;
+  }
+
+  // ── Header
+  const header=ce('div');
+  header.className='builder-header';
+  header.innerHTML=`
+    <div class="builder-match">
+      <button onclick="const rc=S.builderState?._returnToContest;S.builderMatch=null;S.builderState=null;if(rc){S.activeContest=rc;S.contestMode='view';navigate('contest');}else{S.tab='${backDest}';render();}" style="background:var(--subtle);border:none;color:var(--text);padding:6px 12px;border-radius:8px;font-size:13px;">← Back</button>
+      <div style="text-align:center;">
+        <div style="font-size:14px;font-weight:800;">${m.homeTeam.shortName} vs ${m.awayTeam.shortName}</div>
+        <div style="color:var(--muted);font-size:11px;">${m.competition}</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);text-align:right;">
+        <div>${bs.selected.length}/11 picked</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;">
+      <span>👥 ${bs.selected.length}/11</span>
+      <span>GK:${gkCount} DEF:${defCount} MID:${midCount} FWD:${fwdCount}</span>
+      <span>🏠 ${homeCount} · ✈ ${awayCount}</span>
+    </div>`;
+  wrap.appendChild(header);
+
+  // ── Locked banner (read-only mode)
+  if(isReadOnly) {
+    const lockedBanner=ce('div');
+    lockedBanner.style.cssText='background:rgba(255,59,92,0.07);border-bottom:1px solid rgba(255,59,92,0.2);padding:10px 16px;display:flex;align-items:center;gap:8px;flex-shrink:0;';
+    lockedBanner.innerHTML=`<span style="font-size:15px;">🔒</span><div><div style="font-size:12px;font-weight:800;color:var(--red);">Team Locked</div><div style="font-size:10px;color:var(--muted);">Match has kicked off · No changes allowed</div></div>`;
+    wrap.appendChild(lockedBanner);
+  }
+
+  // ── View toggle
+  const toggle=ce('div');
+  toggle.className='view-toggle';
+  toggle.innerHTML=`
+    <button class="view-btn ${bs.view==='list'?'active':'inactive'}" onclick="builderView('list')">📋 Players</button>
+    <button class="view-btn ${bs.view==='pitch'?'active':'inactive'}" onclick="builderView('pitch')">🌿 Pitch</button>`;
+  wrap.appendChild(toggle);
+
+  if(bs.view==='pitch') {
+    const pitchWrap=ce('div');
+    pitchWrap.style.cssText='flex:1;overflow:auto;padding:16px;';
+    if(isReadOnly && bs.loading) {
+      const loadingBar=ce('div');
+      loadingBar.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;color:var(--accent);font-size:13px;margin-bottom:12px;background:rgba(0,229,160,0.07);border:1px solid rgba(0,229,160,0.2);border-radius:10px;padding:10px;';
+      loadingBar.innerHTML=`<div style="width:14px;height:14px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;" class="spin"></div> Fetching live player stats…`;
+      pitchWrap.appendChild(loadingBar);
+    }
+    pitchWrap.appendChild(renderPitch(bs.selected,m,hc,ac,bs.captain,bs.vc));
+    wrap.appendChild(pitchWrap);
+  } else {
+    // Filter bar
+    const filterBar=ce('div');
+    filterBar.className='filter-bar';
+    ['all','starters','bench','GK','DEF','MID','FWD'].forEach(f=>{
+      const btn=ce('button');
+      btn.className='filter-btn'+(bs.filter===f?' active':'');
+      btn.textContent=f.toUpperCase();
+      btn.onclick=()=>{bs.filter=f;render();};
+      filterBar.appendChild(btn);
+    });
+    wrap.appendChild(filterBar);
+
+    // Players list
+    const list=ce('div');
+    list.style.cssText='flex:1;overflow:auto;padding:16px;';
+
+    // ── Points summary banner in list view (read-only mode) ──
+    if(isReadOnly && bs.selected.length > 0) {
+      let totalPts=0;
+      bs.selected.forEach(p=>{ totalPts+=calcFantasyPts(p, p.id===bs.captain, p.id===bs.vc); });
+      const ptsBanner=ce('div');
+      ptsBanner.style.cssText='background:linear-gradient(135deg,rgba(0,229,160,0.12),rgba(0,229,160,0.05));border:1px solid rgba(0,229,160,0.3);border-radius:12px;padding:10px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;';
+      ptsBanner.innerHTML=`
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.5px;">TOTAL FANTASY POINTS</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:1px;">Updates live with match stats · C×2 VC×1.5</div>
+        </div>
+        <div style="font-size:28px;font-weight:900;color:var(--accent);">${fmtPts(totalPts)} <span style="font-size:13px;font-weight:700;">pts</span></div>`;
+      list.appendChild(ptsBanner);
+    }
+
+    if(bs.loading) {
+      const loadMsg = isReadOnly ? 'Fetching live player stats…' : 'Fetching Starting XI…';
+      list.innerHTML=`
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;color:var(--accent);font-size:13px;margin-bottom:20px;">
+          <div style="width:16px;height:16px;border:2px solid var(--accent);border-top-color:transparent;border-radius:50%;" class="spin"></div>
+          ${loadMsg}
+        </div>
+        ${[1,2,3,4,5,6].map(()=>`<div class="skeleton" style="height:72px;border-radius:12px;margin-bottom:8px;"></div>`).join('')}`;
+    } else if(bs.error) {
+      list.innerHTML=`<div class="err-box" style="color:var(--red);">⚠ ${bs.error}</div>`;
+    } else {
+      const allPlayers=bs.lineup?.players||[];
+      let filtered=allPlayers;
+      if(bs.filter==='starters') filtered=allPlayers.filter(p=>p.isStarting);
+      else if(bs.filter==='bench') filtered=allPlayers.filter(p=>!p.isStarting);
+      else if(['GK','DEF','MID','FWD'].includes(bs.filter)) filtered=allPlayers.filter(p=>p.pos===bs.filter);
+
+      {
+        const c=ce('div');
+        if(bs.lineup?.lineupsConfirmed) {
+          c.style.cssText='background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.2);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:11px;font-weight:700;color:var(--accent);';
+          c.textContent='✓ Official Lineups Confirmed'+(bs.lineup.formation?` · ${bs.lineup.formation.home} / ${bs.lineup.formation.away}`:'');
+        } else {
+          c.style.cssText='background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:11px;font-weight:700;color:#F59E0B;';
+          c.textContent='📋 Expected Lineups · Official squads not yet available';
+        }
+        list.appendChild(c);
+      }
+
+      // Home
+      const homeHead=ce('div');
+      homeHead.className='section-head';
+      homeHead.textContent=m.homeTeam.name.toUpperCase();
+      list.appendChild(homeHead);
+      filtered.filter(p=>p.teamId===m.homeTeam.id).forEach(p=>{
+        list.appendChild(playerCard(p,bs.selected,hc,ac,m));
+      });
+
+      // Away
+      const awayHead=ce('div');
+      awayHead.className='section-head';
+      awayHead.style.margin='16px 0 8px';
+      awayHead.textContent=m.awayTeam.name.toUpperCase();
+      list.appendChild(awayHead);
+      filtered.filter(p=>p.teamId===m.awayTeam.id).forEach(p=>{
+        list.appendChild(playerCard(p,bs.selected,hc,ac,m));
+      });
+    }
+
+    wrap.appendChild(list);
+  }
+
+  // ── Validation
+  if(bs.selected.length>0 && !isReadOnly) {
+    const valBar=ce('div');
+    valBar.className='val-bar';
+    const msgs=[];
+    if(homeCount<4&&homeCount>0) msgs.push(`<div class="val-msg" style="color:var(--red);">⚠ Min 4 from ${m.homeTeam.name} (${homeCount}/4)</div>`);
+    if(awayCount<4&&awayCount>0) msgs.push(`<div class="val-msg" style="color:var(--red);">⚠ Min 4 from ${m.awayTeam.name} (${awayCount}/4)</div>`);
+    if(gkCount>1) msgs.push(`<div class="val-msg" style="color:var(--red);">⚠ Max 1 Goalkeeper allowed</div>`);
+    if(defCount<3&&defCount>0) msgs.push(`<div class="val-msg" style="color:var(--red);">⚠ Min 3 Defenders required (${defCount}/3)</div>`);
+    if(midCount<2&&midCount>0) msgs.push(`<div class="val-msg" style="color:var(--red);">⚠ Min 2 Midfielders required (${midCount}/2)</div>`);
+    if(fwdCount<1&&bs.selected.length>8) msgs.push(`<div class="val-msg" style="color:var(--red);">⚠ Min 1 Forward required</div>`);
+    if(!bs.captain&&bs.selected.length===11) msgs.push(`<div class="val-msg" style="color:#F59E0B;">⚠ Assign Captain (switch to Pitch View)</div>`);
+    else if(!bs.vc&&bs.selected.length===11) msgs.push(`<div class="val-msg" style="color:#F59E0B;">⚠ Assign Vice-Captain (switch to Pitch View)</div>`);
+    valBar.innerHTML=msgs.join('');
+    if(msgs.length) wrap.appendChild(valBar);
+  }
+
+  // ── Submit / action bar
+  const sub=ce('div');
+  sub.className='submit-bar';
+  if(isReadOnly) {
+    // Locked — view only
+    sub.innerHTML=`<button class="submit-btn disabled" style="cursor:default;">🔒 Locked at Kickoff</button>`;
+  } else if(isEditing) {
+    // Edit mode — save changes button
+    const remaining11=11-bs.selected.length;
+    let submitLabel='';
+    if(bs.selected.length<11) submitLabel=`Select ${remaining11} More Player${remaining11!==1?'s':''}`;
+    else if(!bs.captain||!bs.vc) submitLabel='Set Captain & Vice-Captain';
+    else if(valid) submitLabel='💾 Save Changes';
+    else submitLabel='Fix Errors to Save';
+    sub.innerHTML=`<button class="submit-btn ${valid?'ready':'disabled'}" onclick="saveEditedTeam()">${submitLabel}</button>`;
+  } else {
+    // New team mode
+    const remaining11=11-bs.selected.length;
+    let submitLabel='';
+    if(bs.selected.length<11) submitLabel=`Select ${remaining11} More Player${remaining11!==1?'s':''}`;
+    else if(!bs.captain||!bs.vc) submitLabel='Set Captain & Vice-Captain';
+    else if(valid) submitLabel='🚀 Lock In Team';
+    else submitLabel='Fix Errors to Submit';
+    sub.innerHTML=`<button class="submit-btn ${valid?'ready':'disabled'}" onclick="submitTeam()">${submitLabel}</button>`;
+  }
+  wrap.appendChild(sub);
+
+  return wrap;
+}
+
+function playerCard(p, selected, hc, ac, m) {
+  const isSel=!!selected.find(s=>s.id===p.id);
+  const isReadOnly=!!(S.builderState?.readOnly);
+  const color=p.teamId===m.homeTeam.id?hc:ac;
+  const pc=posColor(p.pos);
+  const d=ce('div');
+  d.className='player-card'+(isSel?' selected':'');
+  if(!isReadOnly) d.onclick=()=>togglePlayer(p);
+  else d.style.cursor='default';
+
+  // In read-only mode, show per-player fantasy points
+  const bs=S.builderState;
+  const isCap=isReadOnly&&bs&&p.id===bs.captain;
+  const isVC=isReadOnly&&bs&&p.id===bs.vc;
+  const pts=isReadOnly?calcFantasyPts(p,isCap,isVC,S.builderMatch):null;
+  const ptsHtml=isReadOnly
+    ? `<div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0;min-width:36px;">
+        <div style="font-size:15px;font-weight:900;color:${pts>0?'var(--accent)':pts===0?'var(--muted)':'var(--red)'};">${pts>0?'+':''}${fmtPts(pts)}</div>
+        <div style="font-size:9px;color:var(--muted);font-weight:700;">pts</div>
+        ${isCap?'<div style="font-size:9px;font-weight:900;color:var(--gold);">C×2</div>':isVC?'<div style="font-size:9px;font-weight:900;color:#C0C0C0;">V×1.5</div>':''}
+      </div>`
+    : (isSel?'<div style="width:22px;height:22px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;color:#000;flex-shrink:0;">✓</div>':'');
+
+  d.innerHTML=`
+    <div class="player-avatar" style="background:${color}22;border:2px solid ${color}44;color:${color};position:relative;">
+      ${p.name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase()}
+      <span style="position:absolute;bottom:-5px;right:-5px;width:13px;height:13px;border-radius:50%;background:${p.isStarting?'#00E5A0':'#FF3B5C'};border:2.5px solid var(--bg);"></span>
+    </div>
+    <div class="player-info">
+      <div class="player-name">${p.name}${isCap?' 👑':isVC?' 🥈':''}</div>
+      <div class="player-tags">
+        <span class="tag" style="background:${pc}22;color:${pc};border:1px solid ${pc}44;">${p.pos}</span>
+        <span class="tag" style="background:${p.isStarting?'rgba(0,229,160,0.1)':'var(--subtle)'};color:${p.isStarting?'var(--accent)':'var(--muted)'};border:1px solid ${p.isStarting?'rgba(0,229,160,0.3)':'var(--border)'};">${p.isStarting?'XI':'BEN'}</span>
+        <span style="color:var(--muted);font-size:10px;">${p.teamShort}</span>
+      </div>
+      <div class="player-stats">⚽${p.goals??0} 🅰️${p.assists??0} 🧤${p.saves??0} 📈${p.rating?.toFixed?.(1)??'—'}</div>
+    </div>
+    ${ptsHtml}`;
+  return d;
+}
+
+function togglePlayer(p) {
+  const bs=S.builderState;
+  const idx=bs.selected.findIndex(s=>s.id===p.id);
+  if(idx>=0) {
+    bs.selected.splice(idx,1);
+    if(bs.captain===p.id) bs.captain=null;
+    if(bs.vc===p.id) bs.vc=null;
+  } else {
+    if(bs.selected.length>=11) return;
+    // Position limit checks
+    const pos=p.pos;
+    const posMax={GK:1,DEF:5,MID:5,FWD:3};
+    const posCount=bs.selected.filter(s=>s.pos===pos).length;
+    if(posCount>=posMax[pos]) { alert(`Max ${posMax[pos]} ${pos} players allowed.`); return; }
+    bs.selected.push(p);
+  }
+  if(S.tab==='builder') render();
+}
+
+
+function builderView(v) {
+  S.builderState.view=v;
+  render();
+}
+
+function submitTeam() {
+  const bs=S.builderState;
+  const m=S.builderMatch;
+  const homeCount=bs.selected.filter(p=>p.teamId===m.homeTeam.id).length;
+  const awayCount=bs.selected.filter(p=>p.teamId===m.awayTeam.id).length;
+  const gkCount=bs.selected.filter(p=>p.pos==='GK').length;
+  const defCount=bs.selected.filter(p=>p.pos==='DEF').length;
+  const midCount=bs.selected.filter(p=>p.pos==='MID').length;
+  const fwdCount=bs.selected.filter(p=>p.pos==='FWD').length;
+  const posOk=gkCount===1&&defCount>=3&&defCount<=5&&midCount>=2&&midCount<=5&&fwdCount>=1&&fwdCount<=3;
+  const valid=bs.selected.length===11&&bs.captain&&bs.vc&&homeCount>=4&&awayCount>=4&&posOk;
+  if(!valid) return;
+  bs.submitted=true;
+  render();
+}
+
+async function saveTeamAndExit() {
+  const bs=S.builderState;
+  const m=S.builderMatch;
+  const newTeam={
+    match:m,
+    players:bs.selected,
+    captain:bs.selected.find(p=>p.id===bs.captain),
+    vc:bs.selected.find(p=>p.id===bs.vc),
+  };
+  S.myTeams=S.myTeams.filter(t=>t.match.id!==m.id);
+  S.myTeams.push(newTeam);
+  persist(); // ← save to localStorage
+
+  // Sync team into any contests for this match that this user is in
+  for (const code of getMyContestCodes()) {
+    const contest = S.contests[code] || await loadContest(code);
+    if (!contest || contest.match?.id !== m.id) continue;
+    const me = contest.members.find(mb => mb.name === S.userName);
+    if (me) {
+      me.team = newTeam;
+      S.contests[code] = contest;
+      saveContest(code, contest); // fire-and-forget
+    }
+  }
+
+  S.tab='myteams';
+  S.builderMatch=null;
+  S.builderState=null;
+  navigate('myteams');
+}
+
+function saveEditedTeam() {
+  const bs=S.builderState;
+  const m=S.builderMatch;
+  const homeCount=bs.selected.filter(p=>p.teamId===m.homeTeam.id).length;
+  const awayCount=bs.selected.filter(p=>p.teamId===m.awayTeam.id).length;
+  const gkCount=bs.selected.filter(p=>p.pos==='GK').length;
+  const defCount=bs.selected.filter(p=>p.pos==='DEF').length;
+  const midCount=bs.selected.filter(p=>p.pos==='MID').length;
+  const fwdCount=bs.selected.filter(p=>p.pos==='FWD').length;
+  const posOk=gkCount===1&&defCount>=3&&defCount<=5&&midCount>=2&&midCount<=5&&fwdCount>=1&&fwdCount<=3;
+  const valid=bs.selected.length===11&&bs.captain&&bs.vc&&homeCount>=4&&awayCount>=4&&posOk;
+  if(!valid) return;
+  // Re-check lock at save time
+  const existingTeam=S.myTeams[bs.editingTeamIdx];
+  if(existingTeam && isTeamLocked(existingTeam)) {
+    alert('This team is now locked — the match has kicked off.');
+    return;
+  }
+  // Replace the team at the same index
+  S.myTeams[bs.editingTeamIdx]={
+    match:m,
+    players:bs.selected,
+    captain:bs.selected.find(p=>p.id===bs.captain),
+    vc:bs.selected.find(p=>p.id===bs.vc),
+  };
+  persist();
+  S.tab='myteams';
+  S.builderMatch=null;
+  S.builderState=null;
+  navigate('myteams');
+}
+
+
+// ─── FANTASY POINTS CALCULATION ─────────────────────────────────────
+// Scoring rules (FINAL):
+//   Appearance (any minutes)    : +4
+//   Goal – FWD                  : +20  |  MID: +30  |  DEF: +40  |  GK: +40
+//   Assist                      : +10
+//   Clean sheet GK/DEF (60+min) : +10
+//   Clean sheet MID   (60+min)  : +5
+//   Every GK save               : +8
+//   Every shot on target        : +8
+//   Penalty goal (any position) : counts as a regular goal by position (no extra +20)
+//   Penalty missed              : −20
+//   Penalty saved               : +40
+//   ET goals / shootout         : excluded (regular time only)
+//   Yellow card                 : −5
+//   Red card                    : −10
+//   Every 5 successful passes   : +1
+//   Every 5 defensive actions   : +1  (Clearances + Blocks + Tackles + Interceptions)
+//   Goals conceded by GK        : −2 per goal conceded
+//   Captain multiplier          : ×2
+//   Vice-Captain multiplier     : ×1.5
+function calcFantasyPts(p, isCaptain, isVC, matchObj) {
+  let pts = 0;
+
+  // Appearance — +4 for any minutes played (or if flagged as selected/starting)
+  const mins = p.minutes ?? p.minutesPlayed ?? 0;
+  if (mins > 0 || p.isStarting || p._inSquad) pts += 4;
+
+  // Goals — GK: +40 | DEF: +40 | MID: +30 | FWD: +20
+  // Penalty goals are ALREADY included in p.goals from the API, so we must NOT
+  // award a separate +20 "Penalty Scored" bonus on top — that would double-count.
+  // Instead, penalty goals earn only the position-based goal rate (same as any goal).
+  const goals = p.goals ?? 0;
+  const penScored = p.penaltyScored ?? 0; // track separately for display, not for extra pts
+  if (p.pos === 'GK' || p.pos === 'DEF') pts += goals * 40;
+  else if (p.pos === 'MID') pts += goals * 30;
+  else pts += goals * 20; // FWD
+
+  // Assists — +10 each
+  pts += (p.assists ?? 0) * 10;
+
+  // Clean sheet — GK+DEF: +10 | MID: +5 (60+ min, 0 conceded)
+  // Always derive goalsConceded from the live match score on S.builderMatch — this is
+  // the only fully reliable source. p.goalsConceded from the API is often 0/null even
+  // when the team has conceded, so we never trust it alone.
+  // Use regularTime score (fulltime 90 min score) when available so ET goals
+  // don't affect clean sheet calculation.
+  let conceded = 0;
+  const bm = matchObj || S.builderMatch;
+  if (bm && p.teamId) {
+    const tid = String(p.teamId);
+    // Prefer the 90-min (regularTime) score to exclude ET goals from clean sheet
+    const useScore = bm.scoreRegular || bm.score;
+    if (useScore) {
+      if (tid === String(bm.homeTeam.id))      conceded = useScore.away ?? 0;
+      else if (tid === String(bm.awayTeam.id)) conceded = useScore.home ?? 0;
+      else conceded = p.goalsConceded ?? 0;
+    } else {
+      conceded = p.goalsConceded ?? 0;
+    }
+  } else {
+    conceded = p.goalsConceded ?? 0; // no match context — use whatever we have
+  }
+  if ((p.pos === 'GK' || p.pos === 'DEF') && mins >= 60 && conceded === 0) pts += 10;
+  if (p.pos === 'MID' && mins >= 60 && conceded === 0) pts += 5;
+
+  // GK saves — every save earns +8
+  // Exclude saves from penalty shootout (flagged via p._isShootout)
+  const saves = (p._isShootout ? 0 : p.saves) ?? 0;
+  pts += saves * 8;
+
+  // Shots on target — +8 each (regular time only)
+  const shotsOnTarget = p._isShootout ? 0 : (p.shotsOnTarget ?? p.shotsOn ?? 0);
+  pts += shotsOnTarget * 8;
+
+  // Penalties: scored/missed/saved are from regular time only.
+  // penaltyScored gives NO additional pts — goal pts already cover it (see above).
+  // penaltyMissed and penaltySaved still apply (these are not goals).
+  pts -= (p.penaltyMissed ?? 0) * 20;
+  pts += (p.penaltySaved ?? 0) * 40;
+
+  // Cards
+  pts -= (p.yellowCards ?? 0) * 5;
+  pts -= (p.redCards ?? 0) * 10;
+
+  // Successful passes — every 5 earns +1
+  const passes = p.passesAccurate ?? p.keyPasses ?? 0;
+  pts += Math.floor(passes / 5);
+
+  // Defensive actions — Clearances + Blocks + Tackles + Interceptions
+  // every 5 earns +1
+  const defActions =
+    (p.clearances ?? 0) +
+    (p.blocks ?? 0) +
+    (p.tackles ?? 0) +
+    (p.interceptions ?? 0);
+  pts += Math.floor(defActions / 5);
+
+  // GK goals conceded — −2 per goal conceded
+  if (p.pos === 'GK' && conceded > 0) pts -= conceded * 2;
+
+  // Captain / VC multipliers applied last (no rounding — decimals allowed)
+  if (isCaptain) pts = pts * 2;
+  else if (isVC) pts = pts * 1.5;
+
+  return pts;
+}
+
+// Format a points value: show 1 decimal only when fractional (e.g. 7.5), integer otherwise
+function fmtPts(pts) {
+  return Number.isInteger(pts) ? String(pts) : pts.toFixed(1);
+}
+
+// ─── PITCH ──────────────────────────────────────────────────────────
+
+// -- Single canonical team-score function ---------------------------------
+// Used by View Team, contest leaderboard, My Contests list, and auto-refresh.
+// Pass the live match from S.matches as matchObj when available.
+function calcTeamPts(team, matchObj) {
+  if (!team || !team.players) return 0;
+  const m = matchObj || team.match;
+  const capId = team.captain?.id;
+  const vcId  = team.vc?.id;
+  let total = 0;
+  for (const p of team.players) {
+    const tagged = p._inSquad ? p : {...p, _inSquad: true};
+    total += calcFantasyPts(tagged, p.id === capId, p.id === vcId, m);
+  }
+  return total;
+}
+
+function renderPitch(selected, m, hc, ac, captain, vc) {
+  const isReadOnly=!!(S.builderState?.readOnly);
+  // Show fantasy points if the match has kicked off (team is locked/read-only)
+  const showPts = isReadOnly && selected.length > 0;
+
+  const wrap=ce('div');
+
+  // ── Fantasy points summary bar (only when match has started) ──
+  if(showPts) {
+    let totalPts=0;
+    selected.forEach(p=>{
+      const isCap=p.id===captain, isVC=p.id===vc;
+      totalPts+=calcFantasyPts(p,isCap,isVC,S.builderMatch);
+    });
+    const bar=ce('div');
+    bar.style.cssText='background:linear-gradient(135deg,rgba(0,229,160,0.12),rgba(0,229,160,0.05));border:1px solid rgba(0,229,160,0.3);border-radius:12px;padding:10px 16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;';
+    bar.innerHTML=`
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.5px;">TOTAL FANTASY POINTS</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:1px;">Updates live with match stats · C×2 VC×1.5</div>
+      </div>
+      <div style="font-size:28px;font-weight:900;color:var(--accent);">${fmtPts(totalPts)} <span style="font-size:13px;font-weight:700;">pts</span></div>`;
+    wrap.appendChild(bar);
+  }
+
+  const pitch=ce('div');
+  pitch.className='pitch';
+
+  const center=ce('div');center.className='pitch-center';pitch.appendChild(center);
+  const line=ce('div');line.className='pitch-line';pitch.appendChild(line);
+
+  if(selected.length===0) {
+    const empty=ce('div');
+    empty.style.cssText='text-align:center;color:rgba(255,255,255,0.3);font-size:13px;padding:60px 0;';
+    empty.textContent='Select players to see them on the pitch';
+    pitch.appendChild(empty);
+    wrap.appendChild(pitch);
+    return wrap;
+  }
+
+  const rows={GK:[],DEF:[],MID:[],FWD:[]};
+  selected.forEach(p=>rows[p.pos]?.push(p));
+
+  ['FWD','MID','DEF','GK'].forEach(pos=>{
+    if(!rows[pos].length) return;
+    const row=ce('div');row.className='pitch-row';
+    rows[pos].forEach(p=>{
+      const isCap=p.id===captain, isVC=p.id===vc;
+      const col=p.teamId===m.homeTeam.id?hc:ac;
+      const pts=showPts?calcFantasyPts(p,isCap,isVC,S.builderMatch):null;
+      const dot=ce('div');dot.className='pitch-dot';
+
+      // Points badge: shown below player circle in read-only/live mode
+      const ptsBadge=showPts
+        ? `<div style="background:${pts>0?'rgba(0,229,160,0.85)':pts===0?'rgba(100,116,139,0.7)':'rgba(255,59,92,0.8)'};color:#000;font-size:8px;font-weight:900;border-radius:4px;padding:1px 4px;margin-top:2px;text-align:center;">${fmtPts(pts)}pts</div>`
+        : '';
+
+      dot.innerHTML=`
+        <div style="position:relative;">
+          <div class="pitch-player" style="background:${col}28;border:3px solid ${isCap?'var(--gold)':isVC?'#C0C0C0':col};${isCap?'box-shadow:0 0 14px rgba(255,215,0,0.6)':isVC?'box-shadow:0 0 10px rgba(192,192,192,0.6)':''};"
+            ${isReadOnly?'':'onclick="removeFromPitch(\''+p.id+'\')"'} style="cursor:${isReadOnly?'default':'pointer'}">
+            ${(p.shortName||p.name||'?').split(' ').pop().slice(0,5)}
+            ${isCap||isVC?`<div class="pitch-cap" style="background:${isCap?'var(--gold)':'#C0C0C0'};">${isCap?'C':'V'}</div>`:''}
+          </div>
+          ${isReadOnly?'':`<div style="position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);display:flex;gap:2px;">
+            <button class="pitch-cvbtn" onclick="setCap('${p.id}')" style="background:${isCap?'var(--gold)':'var(--subtle)'};color:${isCap?'#000':'var(--muted)'};">C</button>
+            <button class="pitch-cvbtn" onclick="setVC('${p.id}')" style="background:${isVC?'#C0C0C0':'var(--subtle)'};color:${isVC?'#000':'var(--muted)'};">V</button>
+          </div>`}
+        </div>
+        <div class="pitch-label">${(p.shortName||p.name||'').split(' ').pop()}</div>
+        ${ptsBadge}`;
+      row.appendChild(dot);
+    });
+    pitch.appendChild(row);
+  });
+
+  wrap.appendChild(pitch);
+
+  // ── Per-player points breakdown table (below pitch, locked mode only) ──
+  if(showPts) {
+    const breakdown=ce('div');
+    breakdown.style.cssText='margin-top:12px;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;';
+    breakdown.innerHTML=`<div style="padding:10px 14px;border-bottom:1px solid var(--border);font-size:11px;font-weight:800;color:var(--muted);letter-spacing:0.5px;">POINTS BREAKDOWN</div>`;
+    const posOrder=['GK','DEF','MID','FWD'];
+    posOrder.forEach(pos=>{
+      selected.filter(p=>p.pos===pos).forEach(p=>{
+        const isCap=p.id===captain, isVC=p.id===vc;
+        const pts=calcFantasyPts(p,isCap,isVC,S.builderMatch);
+        const col=p.teamId===m.homeTeam.id?hc:ac;
+        const pc=posColor(pos);
+        const row=ce('div');
+        row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);';
+        row.innerHTML=`
+          <div style="width:28px;height:28px;border-radius:7px;background:${col}22;border:1.5px solid ${col}44;color:${col};display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:900;flex-shrink:0;">${p.name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase()}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}${isCap?' 👑':isVC?' 🥈':''}</div>
+            <div style="font-size:10px;color:var(--muted);">
+              <span style="color:${pc};">${pos}</span>
+              ${p.goals?` · ⚽${p.goals}G`:''}${p.assists?` · 🅰️${p.assists}A`:''}${p.saves?` · 🧤${p.saves}sv`:''}${(p.shotsOnTarget??p.shotsOn??0)?` · 🎯${p.shotsOnTarget??p.shotsOn}SoT`:''}${p.penaltyScored?` · 🎯${p.penaltyScored}pen`:''}${(p.penaltyMissed??0)?` · <span style="color:var(--red);">❌${p.penaltyMissed} pen miss</span>`:''}${(p.penaltySaved??0)?` · ✋${p.penaltySaved} pen sv`:''}${(p.yellowCards??0)?` · <span style="color:#FFD700;">🟨${p.yellowCards} YC</span>`:''}${(p.redCards??0)?` · <span style="color:var(--red);">🟥${p.redCards} RC</span>`:''}${(p.passesAccurate??p.keyPasses??0)?` · 🔵${p.passesAccurate??p.keyPasses}pass`:''} ${((p.clearances??0)+(p.blocks??0)+(p.tackles??0)+(p.interceptions??0))?`· 🛡${(p.clearances??0)+(p.blocks??0)+(p.tackles??0)+(p.interceptions??0)}def`:''}
+            </div>
+          </div>
+          <div style="font-size:15px;font-weight:900;color:${pts>0?'var(--accent)':pts===0?'var(--muted)':'var(--red)'};">${pts>0?'+':''}${fmtPts(pts)}</div>`;
+        breakdown.appendChild(row);
+      });
+    });
+    wrap.appendChild(breakdown);
+  }
+
+  return wrap;
+}
+
+function removeFromPitch(id) {
+  const bs=S.builderState;
+  bs.selected=bs.selected.filter(p=>p.id!==id);
+  if(bs.captain===id) bs.captain=null;
+  if(bs.vc===id) bs.vc=null;
+  render();
+}
+function setCap(id) { S.builderState.captain=id; if(S.builderState.vc===id) S.builderState.vc=null; render(); }
+function setVC(id) { S.builderState.vc=id; if(S.builderState.captain===id) S.builderState.captain=null; render(); }
+
+// ─── STARTING XI MODAL ──────────────────────────────────────────────
+function showStartingXI(matchId) {
+  const match = S.matches.find(m => m.id === matchId);
+  const sides = _lineupRaw[matchId] || [];
+
+  const overlay = ce('div');
+  overlay.className = 'modal-overlay';
+  overlay.style.alignItems = 'flex-end';
+  overlay.onclick = () => overlay.remove();
+
+  const sheet = ce('div');
+  sheet.className = 'modal-sheet slide-up';
+  sheet.onclick = e => e.stopPropagation();
+
+  // If no lineup data, show "not released" message
+  const hasData = sides.some(s => (s.startXI || []).length > 0);
+  if (!hasData) {
+    sheet.innerHTML = `
+      <div class="modal-handle"></div>
+      <div style="font-size:17px;font-weight:900;margin-bottom:4px;">Starting XI</div>
+      ${match ? `<div style="color:var(--muted);font-size:12px;margin-bottom:20px;">${match.homeTeam.name} vs ${match.awayTeam.name}</div>` : ''}
+      <div style="text-align:center;padding:32px 0;">
+        <div style="font-size:40px;margin-bottom:12px;">📋</div>
+        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;">Lineups not released yet</div>
+        <div style="font-size:13px;color:var(--muted);">Check back closer to kick-off time.</div>
+      </div>
+      <button onclick="this.closest('.modal-overlay').remove()" style="width:100%;background:var(--subtle);color:var(--text);border:1px solid var(--border);padding:13px;border-radius:10px;font-size:13px;font-weight:700;">Close</button>`;
+    overlay.appendChild(sheet);
+    document.getElementById('app').appendChild(overlay);
+    return;
+  }
+
+  const posOrder = ['GK','DEF','MID','FWD'];
+  const posLabel = { GK:'Goalkeeper', DEF:'Defenders', MID:'Midfielders', FWD:'Forwards' };
+  const posCol   = { GK:'#F59E0B', DEF:'#3B82F6', MID:'#10B981', FWD:'#EF4444' };
+
+  let html = `
+    <div class="modal-handle"></div>
+    <div style="font-size:17px;font-weight:900;margin-bottom:4px;">Starting XI</div>
+    ${match ? `<div style="color:var(--muted);font-size:12px;margin-bottom:16px;">${match.homeTeam.name} vs ${match.awayTeam.name}</div>` : '<div style="margin-bottom:16px;"></div>'}`;
+
+  for (const side of sides) {
+    const teamName = side.team?.name || 'Team';
+    const formation = side.formation || '';
+    const tc = match ? getTeamColor(teamName) : 'var(--accent)';
+    const startXI = (side.startXI || []).map(p => p.player);
+
+    // Group by position
+    const byPos = { GK:[], DEF:[], MID:[], FWD:[] };
+    for (const pl of startXI) {
+      const pos = normPos(pl.pos || pl.position, pl.grid);
+      (byPos[pos] = byPos[pos] || []).push(pl);
+    }
+
+    html += `
+      <div style="background:var(--surface);border:1px solid ${tc}33;border-radius:14px;padding:14px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:32px;height:32px;border-radius:8px;background:${tc}22;border:2px solid ${tc}55;color:${tc};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;">${(side.team?.code || teamName.slice(0,3)).toUpperCase()}</div>
+            <div style="font-size:14px;font-weight:800;">${teamName}</div>
+          </div>
+          ${formation ? `<span style="background:var(--subtle);border:1px solid var(--border);color:var(--muted);font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;">${formation}</span>` : ''}
+        </div>`;
+
+    for (const pos of posOrder) {
+      const players = byPos[pos] || [];
+      if (!players.length) continue;
+      html += `<div style="margin-bottom:10px;">
+        <div style="font-size:10px;font-weight:800;color:${posCol[pos]};letter-spacing:0.8px;margin-bottom:6px;text-transform:uppercase;">${posLabel[pos]}</div>`;
+      for (const pl of players) {
+        const num = pl.number ? `<span style="min-width:20px;text-align:center;font-size:12px;font-weight:900;color:${tc};">${pl.number}</span>` : '';
+        html += `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)22;">
+          ${num}
+          <div style="flex:1;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pl.name || '—'}</div>
+        </div>`;
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+
+  html += `<button onclick="this.closest('.modal-overlay').remove()" style="width:100%;background:var(--subtle);color:var(--text);border:1px solid var(--border);padding:13px;border-radius:10px;font-size:13px;font-weight:700;margin-top:4px;">Close</button>`;
+
+  sheet.innerHTML = html;
+  overlay.appendChild(sheet);
+  document.getElementById('app').appendChild(overlay);
+}
+
+// ─── UTILS ──────────────────────────────────────────────────────────
+function ce(tag) { return document.createElement(tag); }
+
+// ─── INIT ────────────────────────────────────────────────────────────
+startLockTimer();
+checkUrlContest(); // decode any contest embedded in URL hash
+navigate(S._prefillCode ? 'contest' : 'matches');
+</script>
+</body>
+</html>
